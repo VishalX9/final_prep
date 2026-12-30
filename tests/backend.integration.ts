@@ -52,6 +52,41 @@ try {
       });
     };
     try {
+      for (const path of ["lessons/session-31", "questions/q0"]) {
+        assert.equal((await app.inject("/api/" + path)).statusCode, 401);
+      }
+      assert.equal(
+        (
+          await app.inject({
+            url: "/api/questions/q0/answer",
+            method: "POST",
+            headers: { origin },
+            payload: { choice: 0 },
+          })
+        ).statusCode,
+        401,
+      );
+      assert.equal(
+        (
+          await call("admin/commands", {
+            action: "student",
+            user: student.id,
+            disabled: true,
+          })
+        ).statusCode,
+        403,
+      );
+      assert.equal(
+        (
+          await call(
+            "admin/commands",
+            { action: "topic", key: "test", title: "Test" },
+            true,
+            { origin: "https://invalid.example" },
+          )
+        ).statusCode,
+        403,
+      );
       assert.equal((await app.inject("/")).statusCode, 200);
       assert.equal(
         (await app.inject("/admin")).headers.location,
@@ -112,6 +147,11 @@ try {
       const attempt = { choice: 0, requestId: randomUUID() };
       await call("questions/q0/answer", attempt);
       await call("questions/q0/answer", attempt);
+      assert.equal(
+        (await call("questions/q0/answer", { ...attempt, choice: 1 }))
+          .statusCode,
+        409,
+      );
       const stats = (await call("me/progress")).json();
       assert.equal(stats.resources, 1);
       assert.equal(stats.history.length, 1);
@@ -128,6 +168,102 @@ try {
         200,
       );
       assert.equal((await call("study/index.html")).statusCode, 200);
+      assert.equal((await call("study/stairs.svg")).statusCode, 200);
+      const edit = async (c: object) => {
+        const r = await cmd(c);
+        assert.equal(r.statusCode, 200, JSON.stringify([c, r.body]));
+      };
+      await edit({ action: "topic", key: "phase5", title: "Temporary" });
+      const q = {
+        action: "question",
+        key: "q9999",
+        topic: "phase5",
+        title: "Temporary question",
+        position: 0,
+        slot: 1,
+        difficulty: "Easy",
+        prompt: "Choose one",
+        options: ["Yes", "No"],
+        answer: 0,
+        solution: "First option",
+      };
+      await edit(q);
+      assert.equal((await call("questions/q9999")).json().prompt, q.prompt);
+      assert.equal(
+        (await cmd({ ...q, key: "q9998", position: 1 })).statusCode,
+        409,
+      );
+      await edit({ ...q, prompt: "Edited question" });
+      assert.ok(
+        (await call("study/content.js")).body.includes("Edited question"),
+      );
+      await edit({
+        action: "archive",
+        kind: "questions",
+        key: q.key,
+        archived: true,
+      });
+      assert.equal((await call("questions/q9999")).statusCode, 403);
+      assert.ok(
+        !(await call("study/content.js")).body.includes("Edited question"),
+      );
+      await edit({
+        action: "archive",
+        kind: "questions",
+        key: q.key,
+        archived: false,
+      });
+      await edit({
+        action: "lesson",
+        session: 31,
+        title: "Edited SQL lesson",
+        topic: "SQL",
+        primer: "Development primer",
+        practice: "Practice",
+        self_check: "Answer",
+      });
+      await edit({
+        action: "resource",
+        lesson: "session-31",
+        key: "phase5-link",
+        kind: "practice",
+        title: "Temporary link",
+        position: 91,
+        url: "https://www.postgresql.org/",
+      });
+      const updated = (await call("lessons/session-31")).json();
+      assert.equal(updated.primer, "Development primer");
+      assert.ok(
+        updated.links.some((l: { key: string }) => l.key === "phase5-link"),
+      );
+      const track = await call("study/track.js");
+      assert.equal(track.statusCode, 200);
+      assert.ok(
+        track.body.includes("Edited SQL lesson") &&
+          track.body.includes("Temporary link"),
+      );
+      await edit({
+        action: "archive",
+        kind: "resources",
+        key: "phase5-link",
+        archived: true,
+      });
+      assert.ok(
+        !(await call("study/track.js")).body.includes("Temporary link"),
+      );
+      await edit({
+        action: "archive",
+        kind: "lessons",
+        key: "session-31",
+        archived: true,
+      });
+      assert.equal((await call("lessons/session-31")).statusCode, 403);
+      await edit({
+        action: "archive",
+        kind: "lessons",
+        key: "session-31",
+        archived: false,
+      });
       assert.equal(
         (
           await call("study/scan-1.mp4", undefined, false, {
@@ -233,6 +369,8 @@ try {
           .statusCode,
         200,
       );
+      assert.equal((await call("auth/session")).json().user, null);
+      await edit({ action: "student", user: student.id, disabled: false });
       assert.equal((await call("auth/session")).json().user, null);
       for (let i = 0; i < 16; i++) {
         const r = await call("auth/google");

@@ -12,15 +12,11 @@ import { z } from "zod";
 import {
   roadmaps,
   versions,
-  profiles,
-  resourceProgress,
   topics,
   questions,
   lessons,
   resources,
   lessonResources,
-  questionProgress as qp,
-  lessonProgress as lp,
 } from "./db/schema.js";
 
 const mark = z.object({
@@ -99,31 +95,29 @@ export function learning(
       .where(isNull(questions.archived_at))
       .orderBy(topics.key, questions.position);
     const actor = await access.account(req);
-    const profile = actor
-      ? (
-          await db
-            .select({ resume: profiles.resume_lesson })
-            .from(profiles)
-            .where(eq(profiles.user_id, actor.id))
-        )[0]
-      : null;
+    const groups = new Map<
+      string,
+      {
+        topic: string;
+        items: Omit<(typeof rows)[number], "topic" | "topicId">[];
+      }
+    >();
+    for (const { topicId, topic, ...item } of rows) {
+      const group = groups.get(topicId) ?? { topic, items: [] };
+      group.items.push(item);
+      groups.set(topicId, group);
+    }
     return {
-      resume: profile?.resume,
+      resume: actor?.resume ?? undefined,
       fullAccess: await fullAccess(req),
       lessons: list,
-      topics: [...new Map(rows.map((r) => [r.topicId, r.topic]))].map(
-        ([id, topic]) => ({
-          topic,
-          items: rows
-            .filter((r) => r.topicId === id)
-            .map(({ topic, topicId, ...item }) => item),
-        }),
-      ),
+      topics: [...groups.values()],
     };
   });
   app.get<{ Params: { key: string } }>(
     "/api/lessons/:key",
     async (req, res) => {
+      if (!(await access.account(req))) return res.code(401).send();
       const entry = (await roadmap(db, selected(req))).find(
         (l) => l.key === req.params.key,
       );
@@ -132,7 +126,9 @@ export function learning(
       const [lesson] = await db
         .select()
         .from(lessons)
-        .where(eq(lessons.key, req.params.key));
+        .where(
+          and(eq(lessons.key, req.params.key), isNull(lessons.archived_at)),
+        );
       if (!lesson) return res.code(404).send();
       const links = await db
         .select({
@@ -180,6 +176,7 @@ export function learning(
   app.get<{ Params: { id: string } }>(
     "/api/questions/:id",
     async (req, res) => {
+      if (!(await access.account(req))) return res.code(401).send();
       const q = await availableQuestion(req.params.id, req);
       if (!q) return res.code(403).send();
       return { prompt: q.prompt, options: q.options };
@@ -188,6 +185,8 @@ export function learning(
   app.post<{ Params: { id: string } }>(
     "/api/questions/:id/answer",
     async (req, res) => {
+      const uid = await user(req);
+      if (!uid) return res.code(401).send();
       const id = req.params.id,
         q = await availableQuestion(id, req);
       if (!q) return res.code(403).send();
@@ -199,51 +198,55 @@ export function learning(
         .safeParse(req.body);
       if (!input.success) return res.code(400).send();
       const correct = input.data.choice === q.correct_option_index;
-      if (req.headers["x-prepp-user"] || req.cookies.prepp_sid) {
-        const uid = await user(req);
-        if (!uid) return res.code(401).send();
-        await db.transaction(async (tx) => {
-          const recorded = await tx
-            .insert(attempts)
-            .values({
-              user_id: uid,
-              question_key: id,
-              choice: input.data.choice,
-              correct,
-              request_id: input.data.requestId ?? randomUUID(),
-            })
-            .onConflictDoNothing()
-            .returning();
-          if (!recorded.length) return;
-          if (correct) {
-            await saveFields(tx, uid, [
-              { field: "done_" + id, payload: "true" },
-            ]);
-          }
-          await touch(tx, uid);
-        });
-      }
+      const requestId = input.data.requestId ?? randomUUID();
+      const accepted = await db.transaction(async (tx) => {
+        const recorded = await tx
+          .insert(attempts)
+          .values({
+            user_id: uid,
+            question_key: id,
+            choice: input.data.choice,
+            correct,
+            request_id: requestId,
+          })
+          .onConflictDoNothing()
+          .returning();
+        if (!recorded.length) {
+          const [previous] = await tx
+            .select()
+            .from(attempts)
+            .where(
+              and(
+                eq(attempts.user_id, uid),
+                eq(attempts.request_id, requestId),
+              ),
+            );
+          return (
+            previous?.question_key === id &&
+            previous.choice === input.data.choice &&
+            previous.correct === correct
+          );
+        }
+        if (correct) {
+          await saveFields(tx, uid, [{ field: "done_" + id, payload: "true" }]);
+        }
+        await touch(tx, uid);
+        return true;
+      });
+      if (!accepted)
+        return res.code(409).send({ error: "Attempt has changed" });
       return { correct, solution: q.solution };
     },
   );
   app.get("/api/progress", async (req, res) => {
     const uid = await user(req);
     if (!uid) return res.code(401).send();
-    const answers = await db.select().from(qp).where(eq(qp.user_id, uid));
-    const completed = await db.select().from(lp).where(eq(lp.user_id, uid));
-    const resourcesDone = await db
-      .select()
-      .from(resourceProgress)
-      .where(eq(resourceProgress.user_id, uid));
-
-    return [
-      ...resourcesDone.map((r) => r.resource_key),
-      ...answers.flatMap((a) => [
-        ...(a.saved_at ? ["save" + a.question_key] : []),
-        ...(a.solved_at ? [a.question_key] : []),
-      ]),
-      ...completed.map((c) => c.lesson_key),
-    ];
+    const result =
+      await db.execute(sql`select resource_key as key from resource_progress where user_id=${uid}
+      union all select 'save'||question_key from question_progress where user_id=${uid} and saved_at is not null
+      union all select question_key from question_progress where user_id=${uid} and solved_at is not null
+      union all select lesson_key from lesson_progress where user_id=${uid}`);
+    return result.rows.map((r) => r.key);
   });
   app.post("/api/progress", async (req, res) => {
     const uid = await user(req);
@@ -263,7 +266,9 @@ export function learning(
       const [q] = await db
         .select({ id: questions.key })
         .from(questions)
-        .where(eq(questions.key, question_key));
+        .where(
+          and(eq(questions.key, question_key), isNull(questions.archived_at)),
+        );
       if (!q) return res.code(404).send();
     }
     return db.transaction(async (tx) => {

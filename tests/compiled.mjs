@@ -47,15 +47,32 @@ try {
     "/api/study/content.js",
     "/api/study/scan-1.mp4",
     "/api/admin/overview",
+    "/api/lessons/session-31",
+    "/api/questions/q0",
+    "/api/study/stairs.svg",
     "/api/me/progress",
   ])
     assert.ok([401, 403, 404].includes((await get(path)).status));
+  const elapsed = [];
   for (let i = 0; i < 4; i++) {
     const responses = await Promise.all(
-      Array.from({ length: 8 }, () => get("/api/catalog")),
+      Array.from({ length: 8 }, async () => {
+        const start = performance.now();
+        const r = await get("/api/catalog");
+        assert.equal((await r.json()).lessons.length, 49);
+        elapsed.push(Math.round(performance.now() - start));
+        return r;
+      }),
     );
     for (const r of responses) assert.equal(r.status, 200);
   }
+  elapsed.sort((a, b) => a - b);
+  console.log(
+    "Catalog milliseconds at concurrency 8, p50",
+    elapsed[15],
+    "p95",
+    elapsed[30],
+  );
   console.log(
     "Compiled server: 49 lessons, 18 free across 9 topics, 12 OA samples, private boundary and 32 catalog requests passed",
   );

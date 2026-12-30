@@ -27,6 +27,12 @@ export function secure(app: FastifyInstance) {
         "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
       );
   });
+  app.addHook("onSend", async (req, res, payload) => {
+    if (res.statusCode === 503) {
+      res.header("Retry-After", "5").header("Cache-Control", "no-store");
+    }
+    return payload;
+  });
   app.addHook("onResponse", async (req, res) => {
     if (res.statusCode >= 500 || res.elapsedTime > 2500)
       console.warn(

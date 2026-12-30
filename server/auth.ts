@@ -172,12 +172,10 @@ export function registerAuth(
                     .update(users)
                     .set({ role: "admin" })
                     .where(eq(users.id, uid));
-                  await tx
-                    .insert(audit)
-                    .values({
-                      action: "verified-google-bootstrap",
-                      target: uid,
-                    });
+                  await tx.insert(audit).values({
+                    action: "verified-google-bootstrap",
+                    target: uid,
+                  });
                 } else if (admin.id !== uid)
                   throw Error("Owner identity conflict");
               }
@@ -203,7 +201,9 @@ export function registerAuth(
         if (!sid) return { user: null };
         const user = await sessionUser(db, sid);
         if (!user) res.clearCookie("prepp_sid", opts);
-        return { user: user ?? null };
+        return {
+          user: user ? { id: user.id, name: user.name, role: user.role } : null,
+        };
       });
       routes.post("/logout", async (req, res) => {
         if (req.headers.origin !== origin) return res.code(403).send();
@@ -228,7 +228,13 @@ export function registerAuth(
 export async function sessionUser(db: NodePgDatabase, sid?: string) {
   if (!sid) return null;
   const [user] = await db
-    .select({ id: users.id, name: users.display_name, role: users.role })
+    .select({
+      id: users.id,
+      name: users.display_name,
+      role: users.role,
+      accessUntil: profiles.access_until,
+      resume: profiles.resume_lesson,
+    })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.user_id))
     .leftJoin(profiles, eq(profiles.user_id, users.id))

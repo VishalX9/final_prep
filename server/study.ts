@@ -1,3 +1,5 @@
+import { studyScript } from "./study-content.js";
+import type { DB } from "./access.js";
 import { readFileSync, readdirSync } from "node:fs";
 import type { FastifyInstance } from "fastify";
 import { file } from "./host.js";
@@ -9,7 +11,7 @@ const assets = new Set(
   ),
 );
 const html = readFileSync(root + "/index.html", "utf8");
-export function study(app: FastifyInstance, access: Access) {
+export function study(app: FastifyInstance, access: Access, db: DB) {
   app.get<{ Params: { name: string } }>(
     "/api/study/:name",
     async (req, res) => {
@@ -31,7 +33,11 @@ export function study(app: FastifyInstance, access: Access) {
             ),
           );
       }
+      if (name === "stairs.svg") return file(req, res, root, name);
       if (!assets.has(name)) return res.code(404).send();
+      const script = await studyScript(db, name);
+      if (script !== undefined)
+        return res.type("application/javascript").send(script);
       return file(req, res, root, name);
     },
   );

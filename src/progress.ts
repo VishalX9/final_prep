@@ -9,7 +9,7 @@ export async function persist(id: string, change: Change) {
   } catch {
     /* Still try the network. */
   }
-  await send(id, key, raw);
+  if (!(await send(id, key, raw))) throw Error("Edit rejected");
 }
 async function send(id: string, key: string, raw: string) {
   const r = await fetch("/api/progress", {
@@ -17,19 +17,27 @@ async function send(id: string, key: string, raw: string) {
     headers: { "Content-Type": "application/json", "X-Prepp-User": id },
     body: raw,
   });
-  if (!r.ok) throw Error("Sync failed");
-  const result = await r.json();
+  // Preserve rejected edits separately so one retired item cannot stall the queue.
+  // Auth failures, timeouts and server errors must remain retryable.
+  if (!r.ok && ![400, 403, 404, 409, 413].includes(r.status))
+    throw Error("Sync failed");
+  const conflict = !r.ok || Boolean((await r.json()).unchanged);
   try {
-    if (result.unchanged)
+    if (conflict)
       localStorage.setItem(
-        "prepp-conflict:" + id + ":" + JSON.parse(raw).stamp,
+        "prepp-conflict:" +
+          id +
+          ":" +
+          key.slice(prefix(id).length) +
+          ":" +
+          Date.now(),
         raw,
       );
     if (localStorage.getItem(key) === raw) localStorage.removeItem(key);
   } catch {
     /* Browser storage may be unavailable. */
   }
-  if (result.unchanged) throw Error("Newer edit already saved");
+  return !conflict;
 }
 export async function flush(id: string) {
   let entries: [string, string][];
@@ -40,5 +48,9 @@ export async function flush(id: string) {
   } catch {
     return;
   }
-  for (const [key, raw] of entries) await send(id, key, raw);
+  let rejected = false;
+  for (const [key, raw] of entries) {
+    if (!(await send(id, key, raw))) rejected = true;
+  }
+  return rejected;
 }

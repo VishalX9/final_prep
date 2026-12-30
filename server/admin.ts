@@ -66,7 +66,7 @@ const command = z.discriminatedUnion("action", [
   z
     .object({
       action: z.literal("question"),
-      key: key.regex(/^[qh]\d+$/),
+      key: key.regex(/^[qh](0|[1-9]\d{0,7})$/),
       topic: key,
       title,
       position,
@@ -314,7 +314,13 @@ async function mutate(db: DB, actor: string, c: z.infer<typeof command>) {
         await tx
           .insert(s.questions)
           .values({ key: c.key, ...values })
-          .onConflictDoUpdate({ target: s.questions.key, set: values });
+          .onConflictDoUpdate({
+            target: s.questions.key,
+            set: {
+              ...values,
+              content: sql`(questions.content - 'ask' - 'context' - 'hint' - 'question')||excluded.content`,
+            },
+          });
         break;
       }
     }

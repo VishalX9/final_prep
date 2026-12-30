@@ -5,7 +5,6 @@ import { site } from "./config.js";
 import { sessionUser } from "./auth.js";
 import { hasPass } from "./payments/service.js";
 import {
-  profiles,
   lessons,
   modules,
   moduleLessons,
@@ -24,11 +23,7 @@ export function permissions(db: DB, grant?: Grant) {
     const u = await account(r);
     if (!u) return false;
     if (u.role === "admin") return true;
-    const [p] = await db
-      .select({ until: profiles.access_until })
-      .from(profiles)
-      .where(eq(profiles.user_id, u.id));
-    if (p?.until && p.until > new Date()) return true;
+    if (u.accessUntil && u.accessUntil > new Date()) return true;
     if (!site().local) return false;
     const pass = grant?.();
     return (

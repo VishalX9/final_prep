@@ -46,8 +46,9 @@ export function accountRoutes(app: FastifyInstance, db: DB, access: Access) {
       .where(
         and(eq(sessions.user_id, id), gt(sessions.expires_at, new Date())),
       );
+    const user = (await access.account(r))!;
     return {
-      user: await access.account(r),
+      user: { id: user.id, name: user.name, role: user.role },
       profile: p,
       sessions: current,
       fullAccess: await access.full(r),

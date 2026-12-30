@@ -152,14 +152,17 @@ function App() {
       });
   }, []);
   useEffect(() => {
-    if (!adminPage) return;
+    if (user === undefined) return;
     const verify = () =>
       api("auth/session")
         .then((r) => {
-          if (r.user?.role !== "admin" || (user && r.user.id !== user.id))
-            location.replace("/");
+          if (adminPage && r.user?.role !== "admin") location.replace("/");
+          else if (r.user?.id !== user?.id || r.user?.role !== user?.role)
+            location.reload();
         })
-        .catch(() => location.replace("/"));
+        .catch(() => {
+          if (adminPage) location.replace("/");
+        });
     window.addEventListener("focus", verify);
     window.addEventListener("pageshow", verify);
     return () => {
@@ -290,7 +293,7 @@ function Workspace({
     async function refresh() {
       const rev = ++revision.current;
       try {
-        await flush(user!.id);
+        const conflict = await flush(user!.id);
         const r = await fetch("/api/progress", {
           headers: { "X-Prepp-User": user!.id },
         });
@@ -299,7 +302,7 @@ function Workspace({
         if (alive && rev === revision.current) {
           mark(saved);
           ready(true);
-          warn(false);
+          warn(!!conflict);
         }
       } catch {
         if (alive) warn(true);
@@ -533,6 +536,8 @@ function Workspace({
                               disabled={preview}
                               onClick={async () => {
                                 if (!free) return showLocked(true);
+                                if (!user)
+                                  return location.assign("/api/auth/google");
                                 if (intro?.key === key) return read(undefined);
                                 try {
                                   read({
@@ -671,7 +676,9 @@ function Workspace({
                             className="text-left"
                             onClick={() =>
                               q.free || data.fullAccess
-                                ? open(q)
+                                ? user || preview
+                                  ? open(q)
+                                  : location.assign("/api/auth/google")
                                 : showLocked(true)
                             }
                           >

@@ -13,6 +13,8 @@ The application runs as a React client and a Fastify API backed by Neon PostgreS
 ## Verification
 
 - `npm run build`, `npm test`, `npm run test:study` and `npm audit --omit=dev` cover compilation, catalog boundaries, configuration, simulated browser journeys and dependency advisories.
+- `npm run test:content` compares the development curriculum with the original import and runs the study suites against database-generated scripts in a temporary folder. Run this baseline on the original seeded curriculum. Intentional editorial changes can produce differences and should be reviewed without reseeding.
+- `npm run test:admin` runs navigation checks and a simulated browser against Fastify and development Neon. Temporary users and all editorial changes are rolled back. The test uses one database connection, so run it separately from other admin write tests.
 - `npm run test:compiled` temporarily starts the compiled server on loopback using Neon development. It checks access, catalog counts, client assets and request concurrency.
 - `npm run test:backend`, `npm run test:learning` and `npm run test:google` run against Neon development in rolled-back transactions. The Google exchange is substituted only in the test. The tests do not require live credentials for individual students.
 - [Backend contracts and limitations](docs/backend.md)
