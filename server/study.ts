@@ -10,7 +10,24 @@ const assets = new Set(
     /^[\w-]+\.(js|css|wasm|woff2|pdf|zip|webm|mp4|txt)$/.test(n),
   ),
 );
-const html = readFileSync(root + "/index.html", "utf8");
+// The standalone study document does not inherit the app stylesheet.
+const studyFonts = new Map<string, string>();
+const faces = [400, 500, 600].map((weight) => {
+  const name = `ibm-plex-sans-latin-${weight}-normal.woff2`;
+  studyFonts.set(name, "node_modules/@fontsource/ibm-plex-sans/files");
+  return `@font-face{font-family:"IBM Plex Sans";font-weight:${weight};font-display:swap;src:url("${name}")}`;
+});
+const html = readFileSync(root + "/index.html", "utf8").replace(
+  "<body ",
+  `<style>
+    ${faces.join("\n")}
+    body, body * {
+      font-family:"IBM Plex Sans",sans-serif !important;
+      font-variant-numeric:tabular-nums !important;
+    }
+    body h1, body h2, body .brand {font-weight:600}
+  </style><body `,
+);
 export function study(app: FastifyInstance, access: Access, db: DB) {
   app.get<{ Params: { name: string } }>(
     "/api/study/:name",
@@ -33,6 +50,8 @@ export function study(app: FastifyInstance, access: Access, db: DB) {
             ),
           );
       }
+      const fontRoot = studyFonts.get(name);
+      if (fontRoot) return file(req, res, fontRoot, name);
       if (name === "stairs.svg") return file(req, res, root, name);
       if (!assets.has(name)) return res.code(404).send();
       const script = await studyScript(db, name);

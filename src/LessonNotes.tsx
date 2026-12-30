@@ -86,7 +86,7 @@ export function LessonNotes({
       const result = await r.json();
       edit({ body: result.body ?? "", version: result.version ?? null });
       drafts.delete(id);
-      tell(remove ? "Deleted" : "Saved to dashboard");
+      tell(remove ? "Deleted" : "Saved to My notes");
     } catch {
       tell("Could not save. Please retry.");
     } finally {
@@ -95,9 +95,13 @@ export function LessonNotes({
   }
   return (
     <section className="panel notebook">
-      <h2>
-        <NotebookPen size={19} /> My notes
-      </h2>
+      {lessonKey ? (
+        <h2>
+          <NotebookPen size={19} /> My notes
+        </h2>
+      ) : (
+        <h1>My notes</h1>
+      )}
       {!notes ? (
         <div>
           {message || "Loading notes…"}{" "}

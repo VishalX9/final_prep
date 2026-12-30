@@ -4,14 +4,13 @@ import React, { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Bookmark,
+  NotebookPen,
   CheckCircle2,
   ChevronRight,
   ExternalLink,
   LockKeyhole,
   PlayCircle,
-  Target,
 } from "lucide-react";
 import type { Catalog } from "./main";
 import "./student.css";
@@ -34,14 +33,45 @@ export type Content = {
 };
 const key = (l: Lesson) => "session-" + l.session;
 const href = (l: Lesson) => "#lesson-" + l.session;
+function CompletionRing({ count, total }: { count: number; total: number }) {
+  const percent = total ? (count / total) * 100 : 0;
+  return (
+    <div className="completion-ring">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" strokeWidth="4">
+        <circle cx="24" cy="24" r="21" stroke="var(--line)" />
+        <circle
+          cx="24"
+          cy="24"
+          r="21"
+          stroke="var(--meter)"
+          pathLength="100"
+          strokeDasharray={`${percent} 100`}
+          transform="rotate(-90 24 24)"
+        />
+      </svg>
+      {Math.round(percent)}%
+    </div>
+  );
+}
+
+export function NotesPage({ userId, data }: { userId: string; data: Catalog }) {
+  const available = data.lessons.filter((l) => data.fullAccess || l.free);
+  return (
+    <div className="student notes-page">
+      <a className="return" href="#dashboard">
+        <ArrowLeft size={17} /> Back to dashboard
+      </a>
+      <LessonNotes userId={userId} available={available.map(key)} />
+    </div>
+  );
+}
+
 export function Dashboard({
-  userId,
   data,
   name,
   marks,
   resume,
 }: {
-  userId: string;
   data: Catalog;
   name: string;
   marks: string[];
@@ -55,6 +85,7 @@ export function Dashboard({
     available.find((l) => key(l) === resume && !complete(l)) ??
     available.find((l) => !complete(l)) ??
     available[0];
+  const course = lessons.filter((l) => l.topic === next?.topic);
   const done = lessons.filter(complete).length;
   const solved = qs.filter((q) => marks.includes(q.id)).length;
   const saved = qs.filter((q) => marks.includes("save" + q.id)).length;
@@ -65,58 +96,74 @@ export function Dashboard({
         <h1>Welcome back, {name.trim().split(/\s+/)[0] || "there"}</h1>
         <strong>{data.fullAccess ? "Full access" : "Free plan"}</strong>
       </div>
-      <div className="s-stats">
-        {(
-          [
-            [BookOpen, "Lessons completed", done, lessons.length],
-            [Target, "Questions solved", solved, qs.length],
-            [Bookmark, "Saved questions", saved, null],
-          ] as const
-        ).map(([Icon, label, n, total]) => (
-          <a
-            className="panel"
-            key={label}
-            href={
-              Icon === BookOpen
-                ? "#roadmap"
-                : Icon === Bookmark
-                  ? "#saved"
-                  : "#practice"
-            }
-          >
-            <Icon size={20} />
-            <span>{label}</span>
-            <b>
-              {n}
-              {total !== null && <span> / {total}</span>}
-            </b>
-          </a>
-        ))}
-      </div>
-      {next && (
-        <a className="s-next" href={href(next)}>
-          <div>
-            <small>
+      <div className="dashboard-summary">
+        {next && (
+          <a className="s-next" href={href(next)}>
+            <div>
+              <small>
+                {next.topic} · Lesson {course.indexOf(next) + 1} of{" "}
+                {course.length}
+              </small>
+              <h2>
+                {complete(next)
+                  ? "Review a lesson"
+                  : done || resume
+                    ? "Continue learning"
+                    : "Start learning"}
+              </h2>
+              <div className="next-title">{next.title}</div>
+            </div>
+            <span>
               {complete(next)
-                ? "Review a lesson"
+                ? "Review lesson"
                 : resume === key(next)
-                  ? "Continue learning"
-                  : "Up next"}{" "}
-              · {next.topic}
-            </small>
-            <h2>{next.title}</h2>
-          </div>
-          <span>
-            {complete(next)
-              ? "Review"
-              : resume === key(next)
-                ? "Resume"
-                : "Start lesson"}{" "}
-            <ArrowRight size={18} />
-          </span>
-        </a>
-      )}
-      <LessonNotes userId={userId} available={available.map(key)} />
+                  ? "Resume lesson"
+                  : "Start lesson"}
+              <ArrowRight size={19} />
+            </span>
+            <div className="course-progress">
+              {course.filter(complete).length} of {course.length} lessons
+              completed in {next.topic}
+              <div aria-hidden="true">
+                {course.map((l) => (
+                  <i
+                    key={key(l)}
+                    className={complete(l) ? "finished" : undefined}
+                  />
+                ))}
+              </div>
+            </div>
+          </a>
+        )}
+        <section className="panel s-stats">
+          <h2>Your progress</h2>
+          {(
+            [
+              ["Lessons completed", done, lessons.length, "#roadmap"],
+              ["Problems solved", solved, qs.length, "#practice"],
+            ] as const
+          ).map(([label, count, total, url]) => (
+            <a key={url} href={url}>
+              <CompletionRing count={count} total={total} />
+              <div>
+                <b>
+                  {count}
+                  <span> / {total}</span>
+                </b>
+                <span>{label}</span>
+              </div>
+              <ChevronRight size={16} />
+            </a>
+          ))}
+          <a href="#saved">
+            <Bookmark size={18} /> Saved questions
+            <b>{saved}</b>
+          </a>
+          <a className="notes-link" href="#notes">
+            <NotebookPen size={18} /> My notes <ChevronRight size={17} />
+          </a>
+        </section>
+      </div>
       <div className="s-grid">
         {[true, false].map((road) => {
           const rows = road
@@ -157,14 +204,14 @@ export function Dashboard({
                     <div>
                       <b>{r.topic}</b>
                       <span>
-                        {r.finished}/{r.items.length}{" "}
-                        {road ? "complete" : "solved"}
-                      </span>
-                      <progress max={r.items.length} value={r.finished} />
-                      <span>
                         {f} free · {r.items.length - f} premium
                       </span>
                     </div>
+                    <span>
+                      {r.finished}/{r.items.length}{" "}
+                      {road ? "complete" : "solved"}
+                    </span>
+                    <CompletionRing count={r.finished} total={r.items.length} />
                     <ChevronRight size={16} />
                   </a>
                 );

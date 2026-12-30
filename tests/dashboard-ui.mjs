@@ -68,6 +68,19 @@ try {
   await until(() => el(".s-next"));
   assert.equal(el(".s-next").hash, "#lesson-1");
   assert.equal(el(".s-stats b").textContent, "1 / 49");
+  assert.equal(el(".s-stats .completion-ring").textContent, "2%");
+  assert.equal(
+    el('.s-stats a[href="#practice"] .completion-ring').textContent,
+    "1%",
+  );
+  assert.equal(
+    el('.s-list a[href="#practice-0"] .completion-ring').textContent,
+    "3%",
+  );
+  assert.equal(
+    el('.s-list a[href="#practice-1"] .completion-ring').textContent,
+    "0%",
+  );
   assert.ok(el(".s-access").textContent.includes("premium locked"));
   el(".s-next").click();
   await until(() => el("iframe"));
@@ -87,7 +100,7 @@ try {
   box.dispatchEvent(new w.Event("input", { bubbles: true }));
   await until(() => !el(".note-actions button").disabled);
   el(".note-actions button").click();
-  await until(() => el(".notebook").textContent.includes("Saved to dashboard"));
+  await until(() => el(".notebook").textContent.includes("Saved to My notes"));
   const list = d.querySelectorAll(".playlist button");
   assert.equal(list.length, clips.length);
   for (const [i, v] of clips.entries()) {
@@ -109,8 +122,14 @@ try {
     );
   }
   w.location.hash = "dashboard";
+  await until(() => el(".notes-link"));
+  assert.equal(el(".notebook"), null);
+  el(".notes-link").click();
   await until(() => el(".notebook p")?.textContent === "Review SQL joins");
   assert.equal(el(".notebook a").hash, "#lesson-1");
+  assert.equal(w.location.hash, "#notes");
+  el(".notes-page .return").click();
+  await until(() => el(".notes-link"));
   console.log(
     "PASS progress, resume, premium labels and",
     clips.length,

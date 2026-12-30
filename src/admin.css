@@ -2,9 +2,10 @@
   display: grid;
   grid-template-columns: 222px minmax(0, 1fr);
   min-height: 100vh;
-  background: #f5f8fb;
-  color: #16374e;
-  font: 14px/1.5 system-ui;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
 }
 .ad-rail,
 .ad-content,
@@ -15,9 +16,9 @@
   gap: 18px;
 }
 .ad-rail {
-  background: white;
+  background: var(--paper);
   padding: 24px 16px;
-  border-right: 1px solid #dfe8ef;
+  border-right: 1px solid var(--line);
   gap: 5px;
   position: sticky;
   top: 0;
@@ -37,28 +38,28 @@
 }
 .ad-rail a {
   padding: 10px 13px;
-  border-radius: 9px;
-  font-weight: 550;
+  border-radius: 6px;
+  font-weight: 500;
   text-decoration: none;
-  color: #476277;
+  color: var(--muted);
 }
 .ad-rail .brand {
   font-size: 26px;
-  color: #176d98;
-  font-weight: 800;
+  color: var(--link);
+  font-weight: 600;
   letter-spacing: -1px;
 }
 .ad-rail small {
   margin: 18px 13px 8px;
   text-transform: uppercase;
   letter-spacing: 1.6px;
-  color: #647b8e;
+  color: var(--muted);
   font-size: 11px;
 }
 .ad-rail a:hover,
 .ad-rail a[aria-current="true"] {
-  background: #e2f5f3;
-  color: #087467;
+  background: var(--soft);
+  color: var(--link);
 }
 .ad-back {
   margin-top: auto;
@@ -69,15 +70,15 @@
   flex-wrap: wrap;
 }
 .ad-top {
-  background: white;
+  background: var(--paper);
   padding: 16px 4%;
-  border-bottom: 1px solid #dee8ef;
+  border-bottom: 1px solid var(--line);
   font-weight: 600;
 }
 .ad-top i {
-  background: #d4f4ec;
-  border-radius: 50%;
-  color: #086b63;
+  background: var(--soft);
+  border-radius: 6px;
+  color: var(--link);
   font-style: normal;
   display: grid;
   place-items: center;
@@ -99,19 +100,19 @@
 }
 .ad h1 {
   font-size: 30px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -1px;
 }
 .ad h2 {
   font-size: 18px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .ad p,
 .ad time,
 .ad-stat span,
 .ad-cards span,
 .ad-foot {
-  color: #536e81;
+  color: var(--muted);
 }
 .ad button,
 .ad input,
@@ -119,35 +120,26 @@
 .ad textarea,
 .ad-search {
   font: inherit;
-  background: white;
+  background: var(--paper);
   color: inherit;
-  border: 1px solid #cedde6;
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px 12px;
 }
 .ad button {
   cursor: pointer;
-  font-weight: 550;
+  font-weight: 500;
   font-size: 13px;
   white-space: nowrap;
 }
 .ad button:enabled:hover {
-  background: #eef7fc;
-  border-color: #2980a6;
-  color: #145c80;
+  background: var(--soft);
+  border-color: var(--link);
+  color: var(--link);
 }
 .ad button:disabled {
   opacity: 0.5;
   cursor: default;
-}
-.ad button.ad-primary {
-  color: white;
-  background: #176e98;
-  border-color: #176e98;
-}
-.ad button.ad-primary:hover {
-  background: #115375;
-  color: white;
 }
 .ad-cards,
 .ad-grid {
@@ -159,10 +151,9 @@
 .ad-box,
 .ad-table,
 .ad-dialog {
-  background: white;
-  border: 1px solid #dee8ef;
-  border-radius: 14px;
-  box-shadow: 0 3px 8px #193a5105;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
 }
 .ad-cards > div,
 .ad-box {
@@ -172,7 +163,7 @@
 }
 .ad-cards svg,
 .ad-event svg {
-  color: #098a80;
+  color: var(--link);
 }
 .ad-cards strong {
   font-size: 30px;
@@ -184,13 +175,13 @@
   gap: 14px;
   align-items: center;
   padding: 12px 0 2px;
-  border-top: 1px solid #edf1f4;
+  border-top: 1px solid var(--line);
   grid-template-columns: 2fr 1fr 2fr 60px;
   overflow-wrap: anywhere;
 }
 .ad progress {
   width: 100%;
-  accent-color: #169f90;
+  accent-color: var(--meter);
   height: 10px;
 }
 .ad-event {
@@ -208,17 +199,17 @@
 .ad td,
 .ad th {
   padding: 14px;
-  border-bottom: 1px solid #eaf0f4;
+  border-bottom: 1px solid var(--line);
   max-width: 350px;
   overflow-wrap: anywhere;
 }
 .ad th {
-  background: #f9fbfc;
-  color: #557084;
+  background: var(--canvas);
+  color: var(--muted);
   font-weight: 600;
 }
 .ad tr:hover {
-  background: #f8fcff;
+  background: var(--soft);
 }
 .ad-actions {
   flex-wrap: wrap;
@@ -236,11 +227,11 @@
   color: inherit;
 }
 .ad-dialog::backdrop {
-  background: #102d4366;
+  background: #18181b66;
 }
 .ad-dialog label {
   gap: 6px;
-  font-weight: 550;
+  font-weight: 500;
 }
 .ad-dialog :is(input, select, textarea):not([type="radio"], [type="checkbox"]) {
   width: 100%;
@@ -256,13 +247,13 @@
 .ad-error,
 .ad-notice {
   padding: 12px;
-  background: #def6ee;
-  color: #075e51;
+  background: var(--done-bg);
+  color: var(--done);
   border-radius: 8px;
 }
 .ad-error {
-  background: #fff1ed;
-  color: #993821;
+  background: var(--rose);
+  color: var(--bad);
 }
 @media (max-width: 950px) {
   .ad {

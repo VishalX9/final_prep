@@ -44,6 +44,10 @@ try {
   await until(() => el(".hero"));
   assert.equal(d.querySelectorAll(".phase").length, 4);
   assert.ok(!el('a[href="/admin"]'));
+  const login = el('nav a[aria-label="Sign in with Google"]');
+  assert.equal(login.getAttribute("href"), "/api/auth/google");
+  assert.ok(login.querySelector("svg"));
+  assert.equal(login.textContent.trim(), "Sign in");
   el(".theme").click();
   await until(() => d.documentElement.classList.contains("night"));
   el('.hero a[href="#practice"]').click();

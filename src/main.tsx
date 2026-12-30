@@ -13,18 +13,14 @@ import {
   ChevronRight,
   Bookmark,
   BookOpen,
-  BriefcaseBusiness,
   CheckCircle2,
   Circle,
-  Code2,
-  Database,
   Layers,
   LockKeyhole,
-  ChartNoAxesCombined,
   X,
 } from "lucide-react";
 import "./style.css";
-import { Dashboard, LessonView, type Content } from "./Student";
+import { Dashboard, NotesPage, LessonView, type Content } from "./Student";
 import { persist, flush } from "./progress";
 type Question = {
   id: string;
@@ -50,7 +46,7 @@ const defaults = [
   "Python, DSA, ML & AI",
   "Résumé & interviews",
 ];
-const icons = [Database, ChartNoAxesCombined, Code2, BriefcaseBusiness];
+
 async function api(
   path: string,
   choice?: number,
@@ -291,6 +287,36 @@ const adminPage = ["/api/admin-view", "/admin", "/admin/"].includes(
 );
 if (adminPage) history.replaceState(null, "", "/admin" + location.hash);
 const Admin = React.lazy(() => import("./Admin"));
+function GoogleLogin() {
+  return (
+    <a
+      className="signin"
+      href="/api/auth/google"
+      title="Sign in with Google"
+      aria-label="Sign in with Google"
+    >
+      <span>Sign in</span>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path
+          fill="#4285F4"
+          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z"
+        />
+        <path
+          fill="#34A853"
+          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"
+        />
+        <path
+          fill="#FBBC05"
+          d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9Z"
+        />
+        <path
+          fill="#EA4335"
+          d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.82 6.05l3.66 2.84C6.71 7.29 9.14 5.36 12 5.36Z"
+        />
+      </svg>
+    </a>
+  );
+}
 function App() {
   const [dark, theme] = useState(() => {
     try {
@@ -306,7 +332,7 @@ function App() {
     return () => window.removeEventListener("hashchange", update);
   }, []);
   useEffect(() => {
-    document.documentElement.classList.toggle("night", dark && !adminPage);
+    document.documentElement.classList.toggle("night", dark);
     try {
       localStorage.setItem("prepp-theme", dark ? "dark" : "light");
     } catch {}
@@ -377,7 +403,7 @@ function App() {
         <nav>
           <a href="#" className="brand">
             <Layers size={30} strokeWidth={2.6} />
-            prepp
+            Prepp
           </a>
           {user && (
             <a aria-current={route === "#dashboard"} href="#dashboard">
@@ -407,7 +433,7 @@ function App() {
             {user ? (
               <>
                 {user.role === "admin" && (
-                  <a href="/admin" className="text-sky-800 font-semibold">
+                  <a href="/admin" className="accent-text font-semibold">
                     Admin
                   </a>
                 )}
@@ -417,9 +443,7 @@ function App() {
                 </button>
               </>
             ) : user === null && !preview ? (
-              <a className="signin" href="/api/auth/google">
-                Continue with Google
-              </a>
+              <GoogleLogin />
             ) : null}
           </div>
         </nav>
@@ -655,7 +679,7 @@ function Workspace({
     <>
       <main>
         {data.fullAccess && (road || practice) && (
-          <div className="mt-4 text-sm text-teal-800">
+          <div className="mt-4 text-sm accent-text">
             Full access ·{" "}
             <a className="underline" href="/api/study/index.html">
               Open interactive lessons, SQL practice and mock tests
@@ -671,23 +695,22 @@ function Workspace({
             {user || preview ? (
               "Checkout is not available yet."
             ) : (
-              <a className="underline" href="/api/auth/google">
-                Continue with Google
-              </a>
+              <GoogleLogin />
             )}
             <button className="ml-auto" onClick={() => showLocked(false)}>
               Dismiss
             </button>
           </div>
         )}
-        {(page === "#dashboard" || lessonId) && !user ? (
-          <a className="primary mt-6" href="/api/auth/google">
-            Sign in with Google to continue
-          </a>
+        {(page === "#dashboard" || page === "#notes" || lessonId) && !user ? (
+          <div className="login-prompt">
+            Sign in to continue <GoogleLogin />
+          </div>
+        ) : page === "#notes" && user ? (
+          <NotesPage userId={user.id} data={data} />
         ) : page === "#dashboard" && user ? (
           loaded ? (
             <Dashboard
-              userId={user.id}
               name={user.name || ""}
               data={data}
               resume={resume}
@@ -730,27 +753,6 @@ function Workspace({
         ) : !practice && !road ? (
           <>
             <div className="hero">
-              <svg
-                className="waves"
-                viewBox="0 0 1440 150"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M-5 95 Q320 -5 755 84 T1450 13 V160 H-5Z"
-                  fill="currentColor"
-                />
-                <path
-                  d="M-5 95 Q320 -5 755 84 T1450 13"
-                  stroke="#4dc3b6"
-                  fill="none"
-                />
-                <path
-                  d="M-5 132 Q320 3 750 109 T1450 44"
-                  stroke="#72badb"
-                  fill="none"
-                />
-              </svg>
               <section>
                 <small className="eyebrow">
                   <GraduationCap size={18} /> Campus placement prep
@@ -758,19 +760,7 @@ function Workspace({
                 <h1>
                   Your placement
                   <br />
-                  prep,{" "}
-                  <em>
-                    step by step.
-                    <svg aria-hidden="true" viewBox="0 0 330 15">
-                      <path
-                        d="M3 12Q141 -4 326 9"
-                        fill="none"
-                        stroke="#4dc3b6"
-                        strokeWidth="5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </em>
+                  prep, <em>step by step.</em>
                 </h1>
                 <p>
                   Follow a guided roadmap from SQL to interviews. Practise
@@ -805,22 +795,36 @@ function Workspace({
                   aria-label="Overall completion"
                 />
                 {phases.map((name, i) => {
-                  const Icon = icons[i] ?? BookOpen;
+                  const group = data.lessons.filter((l) => l.phase === i + 1);
+                  const complete = group.every((l) =>
+                    marks.includes("session-" + l.session),
+                  );
+                  const current =
+                    data.lessons.find(
+                      (l) => !marks.includes("session-" + l.session),
+                    )?.phase ===
+                    i + 1;
                   return (
                     <a
-                      className="phase"
+                      className={
+                        "phase" +
+                        (complete ? " finished" : current ? " current" : "")
+                      }
                       key={name}
                       href={"#phase" + i}
                       onClick={() => pick(i)}
                     >
                       <i>
-                        <Icon />
+                        {complete ? (
+                          <CheckCircle2 size={18} />
+                        ) : (
+                          String(i + 1).padStart(2, "0")
+                        )}
                       </i>
                       <div>
                         <b>{name}</b>
                         <div className="text-sm text-slate-500">
-                          {data.lessons.filter((l) => l.phase === i + 1).length}{" "}
-                          lessons
+                          {group.length} lessons
                         </div>
                       </div>
                       <ChevronRight size={18} className="ml-auto" />
@@ -917,7 +921,7 @@ function Workspace({
                     {percent}%
                   </div>
                   <progress
-                    className="w-full accent-teal-600 mb-4"
+                    className="w-full course-progress mb-4"
                     max={data.lessons.length}
                     value={done}
                     aria-label="Roadmap completion"
@@ -941,7 +945,7 @@ function Workspace({
                               }}
                             >
                               {marks.includes(key) ? (
-                                <CheckCircle2 color="teal" />
+                                <CheckCircle2 color="var(--done)" />
                               ) : free || preview ? (
                                 <BookOpen />
                               ) : (
@@ -1041,7 +1045,10 @@ function Workspace({
                           key={q.id}
                         >
                           {marks.includes(q.id) ? (
-                            <CheckCircle2 aria-label="Solved" color="teal" />
+                            <CheckCircle2
+                              aria-label="Solved"
+                              color="var(--done)"
+                            />
                           ) : (
                             <Circle aria-label="Unsolved" />
                           )}
@@ -1056,7 +1063,9 @@ function Workspace({
                             }
                           >
                             <Bookmark
-                              fill={marks.includes(key) ? "#4dc3b6" : "none"}
+                              fill={
+                                marks.includes(key) ? "var(--accent)" : "none"
+                              }
                               size={18}
                             />
                           </button>
