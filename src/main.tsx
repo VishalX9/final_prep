@@ -3,6 +3,14 @@ import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
+  Moon,
+  Sun,
+  Search,
+  PanelLeft,
+  Timer,
+  FileText,
+  GraduationCap,
+  ChevronRight,
   Bookmark,
   BookOpen,
   BriefcaseBusiness,
@@ -133,6 +141,25 @@ const adminPage = ["/api/admin-view", "/admin", "/admin/"].includes(
 if (adminPage) history.replaceState(null, "", "/admin" + location.hash);
 const Admin = React.lazy(() => import("./Admin"));
 function App() {
+  const [dark, theme] = useState(() => {
+    try {
+      return localStorage.getItem("prepp-theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
+  const [route, setRoute] = useState(location.hash);
+  useEffect(() => {
+    const update = () => setRoute(location.hash);
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle("night", dark && !adminPage);
+    try {
+      localStorage.setItem("prepp-theme", dark ? "dark" : "light");
+    } catch {}
+  }, [dark]);
   const [preview, previewMode] = useState(true);
   const [user, setUser] = useState<Account | null>();
   const [message, notify] = useState(
@@ -201,9 +228,20 @@ function App() {
             <Layers size={30} strokeWidth={2.6} />
             prepp
           </a>
-          <a href="#roadmap">Roadmap</a>
-          <a href="#practice">OA Practice</a>
+          <a aria-current={/^#(phase|roadmap)/.test(route)} href="#roadmap">
+            Roadmap
+          </a>
+          <a aria-current={route === "#practice"} href="#practice">
+            Practice
+          </a>
           <div className="account ml-auto flex items-center gap-3">
+            <button
+              className="theme"
+              aria-label={dark ? "Light mode" : "Dark mode"}
+              onClick={() => theme(!dark)}
+            >
+              {dark ? <Sun size={19} /> : <Moon size={19} />}
+            </button>
             {user ? (
               <>
                 {user.role === "admin" && (
@@ -379,6 +417,14 @@ function Workspace({
       window.scrollTo(0, 0);
     };
   }, []);
+  const [collapsed, collapse] = useState(false);
+  const [query, search] = useState("");
+  const [filter, filterBy] = useState("All");
+  useEffect(() => {
+    search("");
+    filterBy("All");
+    showLocked(false);
+  }, [index, page]);
   if (!data)
     return (
       <main>
@@ -400,10 +446,26 @@ function Workspace({
   );
   const topics = data.topics,
     items = topics[index]?.items ?? [];
+  const labels = practice ? topics.map((t) => t.topic) : phases;
+  const count = items.filter((q) => marks.includes(q.id)).length;
+  const visible = items.filter(
+    (q) =>
+      q.title.toLowerCase().includes(query.trim().toLowerCase()) &&
+      (filter === "All" ||
+        (filter === "Saved" && marks.includes("save" + q.id)) ||
+        (filter === "Solved" && marks.includes(q.id)) ||
+        (filter === "Free" && q.free)),
+  );
+  const selectTopic = (i: number) => {
+    read(undefined);
+    pick(i);
+    open(undefined);
+    if (road) history.replaceState(null, "", "#phase" + i);
+  };
   return (
     <>
       <main>
-        {data.fullAccess && (
+        {data.fullAccess && (road || practice) && (
           <div className="mt-4 text-sm text-teal-800">
             Full access ·{" "}
             <a className="underline" href="/api/study/index.html">
@@ -430,87 +492,179 @@ function Workspace({
           </div>
         )}
         {!practice && !road ? (
-          <div className="hero">
-            <section>
-              <small>PLACEMENT PREPARATION</small>
-              <h1>
-                Know what to
-                <br />
-                study <em>next.</em>
-              </h1>
-              <p>
-                Follow one roadmap from SQL to interviews. Practise aptitude
-                questions by topic and pick up where you left off.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <a className="primary" href="#roadmap">
-                  Explore roadmap <ArrowRight size={18} />
-                </a>
-                <a className="secondary" href="#practice">
-                  Try OA practice
-                </a>
-              </div>
-              <div className="mt-5 text-sm text-slate-500">
-                Two free questions per topic · No card required
-              </div>
-            </section>
-            <section className="panel map">
-              <div className="flex items-center justify-between mb-5">
-                <h2>Your roadmap</h2>
+          <>
+            <div className="hero">
+              <svg
+                className="waves"
+                viewBox="0 0 1440 150"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M-5 95 Q320 -5 755 84 T1450 13 V160 H-5Z"
+                  fill="currentColor"
+                />
+                <path
+                  d="M-5 95 Q320 -5 755 84 T1450 13"
+                  stroke="#4dc3b6"
+                  fill="none"
+                />
+                <path
+                  d="M-5 132 Q320 3 750 109 T1450 44"
+                  stroke="#72badb"
+                  fill="none"
+                />
+              </svg>
+              <section>
+                <small className="eyebrow">
+                  <GraduationCap size={18} /> Campus placement prep
+                </small>
+                <h1>
+                  Your placement
+                  <br />
+                  prep,{" "}
+                  <em>
+                    step by step.
+                    <svg aria-hidden="true" viewBox="0 0 330 15">
+                      <path
+                        d="M3 12Q141 -4 326 9"
+                        fill="none"
+                        stroke="#4dc3b6"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </em>
+                </h1>
+                <p>
+                  Follow a guided roadmap from SQL to interviews. Practise
+                  aptitude questions by topic and pick up where you left off.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <a className="primary" href="#roadmap">
+                    Explore roadmap <ArrowRight size={18} />
+                  </a>
+                  <a className="secondary" href="#practice">
+                    Try OA practice
+                  </a>
+                </div>
+                <div className="allowance">
+                  <CheckCircle2 size={17} /> Sign in for two free lessons and
+                  two free OA questions per topic.
+                </div>
+              </section>
+              <section className="panel map">
+                <div className="flex items-center justify-between mb-5">
+                  <h2>Placement roadmap</h2>
+                  <span>{percent}% complete</span>
+                </div>
+                <progress
+                  className="map-meter"
+                  max={data.lessons.length}
+                  value={done}
+                  aria-label="Overall completion"
+                />
+                {phases.map((name, i) => {
+                  const Icon = icons[i] ?? BookOpen;
+                  return (
+                    <a
+                      className="phase"
+                      key={name}
+                      href={"#phase" + i}
+                      onClick={() => pick(i)}
+                    >
+                      <i>
+                        <Icon />
+                      </i>
+                      <div>
+                        <b>{name}</b>
+                        <div className="text-sm text-slate-500">
+                          {data.lessons.filter((l) => l.phase === i + 1).length}{" "}
+                          lessons
+                        </div>
+                      </div>
+                      <ChevronRight size={18} className="ml-auto" />
+                    </a>
+                  );
+                })}
+              </section>
+            </div>
+            <section className="benefits">
+              <div>
+                <b>{data.lessons.length} guided lessons</b>
                 <span>
-                  {done} / {data.lessons.length} lessons · {percent}%
+                  Across {new Set(data.lessons.map((l) => l.topic)).size} topics
                 </span>
               </div>
-              {phases.map((name, i) => {
-                const Icon = icons[i] ?? BookOpen;
-                return (
-                  <a
-                    className="phase"
-                    key={name}
-                    href={"#phase" + i}
-                    onClick={() => pick(i)}
-                  >
-                    <i>
-                      <Icon />
-                    </i>
-                    <div>
-                      <b>{name}</b>
-                      <div className="text-sm text-slate-500">
-                        {data.lessons.filter((l) => l.phase === i + 1).length}{" "}
-                        lessons
-                      </div>
-                    </div>
-                    <ArrowRight size={18} className="ml-auto" />
-                  </a>
-                );
-              })}
+              <div>
+                <b>
+                  {topics.reduce((n, t) => n + t.items.length, 0)} practice
+                  questions
+                </b>
+                <span>Across {topics.length} aptitude topics</span>
+              </div>
+              <div>
+                <b>Full access</b>
+                <span>All lessons, solutions and timed tests</span>
+              </div>
             </section>
-          </div>
+          </>
         ) : (
-          <div className="workspace">
+          <div className={"workspace" + (collapsed ? " folded" : "")}>
             <aside>
-              <small>{practice ? "QUANTITATIVE APTITUDE" : "ROADMAP"}</small>
-              {(practice ? topics.map((t) => t.topic) : phases).map(
-                (name, i) => (
-                  <button
-                    key={name}
-                    aria-pressed={index === i}
-                    onClick={() => {
-                      read(undefined);
-                      pick(i);
-                      open(undefined);
-                      if (road) history.replaceState(null, "", "#phase" + i);
-                    }}
-                  >
-                    {name}
-                  </button>
-                ),
-              )}
+              <small>{practice ? "Practice topics" : "Roadmap"}</small>
+              {labels.map((name, i) => (
+                <button
+                  key={name}
+                  aria-pressed={index === i}
+                  onClick={() => selectTopic(i)}
+                >
+                  {name}
+                  <span>
+                    {practice
+                      ? topics[i].items.length
+                      : data.lessons.filter((l) => l.phase === i + 1).length}
+                  </span>
+                </button>
+              ))}
             </aside>
             <section>
-              <h2 className="mb-5">
-                {practice ? topics[index]?.topic : phases[index]}
-              </h2>
+              <select
+                className="mobileTopic"
+                aria-label="Choose topic"
+                value={index}
+                onChange={(e) => selectTopic(Number(e.target.value))}
+              >
+                {labels.map((name, i) => (
+                  <option key={name} value={i}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              <div className="sectionTitle">
+                <button
+                  className="fold"
+                  aria-label="Toggle topics"
+                  aria-expanded={!collapsed}
+                  onClick={() => collapse(!collapsed)}
+                >
+                  <PanelLeft size={20} />
+                </button>
+                <h2>{labels[index]}</h2>
+                {practice && (
+                  <button
+                    className="secondary ml-auto"
+                    onClick={() =>
+                      data.fullAccess
+                        ? location.assign("/api/study/index.html#mocks")
+                        : showLocked(true)
+                    }
+                  >
+                    <Timer size={16} />
+                    Timed tests{!data.fullAccess && <LockKeyhole size={14} />}
+                  </button>
+                )}
+              </div>
               {road ? (
                 <>
                   <div className="mb-4 text-slate-600">
@@ -645,17 +799,74 @@ function Workspace({
                 />
               ) : (
                 <>
-                  <div className="mb-4 text-slate-500">
-                    {items.filter((q) => marks.includes(q.id)).length} solved ·
+                  <div className="summary">
+                    {count} / {items.length} solved ·{" "}
+                    {items.filter((q) => marks.includes("save" + q.id)).length}{" "}
+                    saved ·{" "}
                     {data.fullAccess
-                      ? "All questions unlocked for testing"
-                      : `2 free · ${items.length - 2} paid`}
+                      ? "Full access"
+                      : items.filter((q) => q.free).length + " free"}
                   </div>
-                  <div className="panel">
-                    {items.map((q) => {
+                  <progress
+                    aria-label="Topic completion"
+                    value={count}
+                    max={items.length || 1}
+                    className="map-meter"
+                  />
+                  <div className="tools">
+                    <label>
+                      <Search size={17} />
+                      <input
+                        type="search"
+                        aria-label="Search problems"
+                        placeholder="Search problems"
+                        value={query}
+                        onChange={(e) => search(e.target.value)}
+                      />
+                    </label>
+                    <div>
+                      {["All", "Free", "Saved", "Solved"].map((f) => (
+                        <button
+                          key={f}
+                          aria-pressed={filter === f}
+                          onClick={() => filterBy(f)}
+                        >
+                          {f}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="panel problems">
+                    <div className="columns">
+                      <span>Status</span>
+                      <span>Save</span>
+                      <span>Problem</span>
+                      <span>Difficulty</span>
+                      <span>Solution</span>
+                    </div>
+                    {!visible.length && (
+                      <div className="p-6">
+                        No matching problems.{" "}
+                        <button
+                          className="underline"
+                          onClick={() => {
+                            search("");
+                            filterBy("All");
+                          }}
+                        >
+                          Reset filters
+                        </button>
+                      </div>
+                    )}
+                    {visible.map((q) => {
                       const key = "save" + q.id;
                       return (
-                        <div className="row" key={q.id}>
+                        <div
+                          className={
+                            "row" + (marks.includes(q.id) ? " solved" : "")
+                          }
+                          key={q.id}
+                        >
                           {marks.includes(q.id) ? (
                             <CheckCircle2 aria-label="Solved" color="teal" />
                           ) : (
@@ -665,7 +876,11 @@ function Workspace({
                             aria-label={"Save " + q.title}
                             aria-pressed={marks.includes(key)}
                             disabled={saving || !loaded}
-                            onClick={() => toggle(key)}
+                            onClick={() =>
+                              user
+                                ? toggle(key)
+                                : location.assign("/api/auth/google")
+                            }
                           >
                             <Bookmark
                               fill={marks.includes(key) ? "#4dc3b6" : "none"}
@@ -684,13 +899,34 @@ function Workspace({
                           >
                             {q.title}
                           </button>
-                          <span className="ml-auto text-sm">
-                            {q.difficulty}
+                          <span
+                            className={
+                              "difficulty " + q.difficulty?.toLowerCase()
+                            }
+                          >
+                            {q.difficulty || "—"}
                           </span>
                           {q.free || data.fullAccess ? (
-                            <ArrowRight />
+                            <button
+                              aria-label={
+                                "Attempt to reveal solution for " + q.title
+                              }
+                              title="Submit an answer to see the solution"
+                              onClick={() =>
+                                user
+                                  ? open(q)
+                                  : location.assign("/api/auth/google")
+                              }
+                            >
+                              <FileText size={18} />
+                            </button>
                           ) : (
-                            <LockKeyhole aria-label="Paid" />
+                            <button
+                              aria-label="Locked solution"
+                              onClick={() => showLocked(true)}
+                            >
+                              <LockKeyhole size={17} />
+                            </button>
                           )}
                         </div>
                       );
