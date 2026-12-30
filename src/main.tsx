@@ -51,7 +51,12 @@ const defaults = [
   "Résumé & interviews",
 ];
 const icons = [Database, ChartNoAxesCombined, Code2, BriefcaseBusiness];
-async function api(path: string, choice?: number, userId?: string) {
+async function api(
+  path: string,
+  choice?: number,
+  userId?: string,
+  requestId?: string,
+) {
   const r = await fetch(
     "/api/" + path,
     choice === undefined
@@ -62,7 +67,10 @@ async function api(path: string, choice?: number, userId?: string) {
             "Content-Type": "application/json",
             ...(userId ? { "X-Prepp-User": userId } : {}),
           },
-          body: JSON.stringify({ choice, requestId: crypto.randomUUID() }),
+          body: JSON.stringify({
+            choice,
+            requestId: requestId ?? crypto.randomUUID(),
+          }),
         },
   );
   if (!r.ok) throw Error();
@@ -73,65 +81,207 @@ function Problem({
   close,
   solve,
   userId,
+  next,
+  advance,
 }: {
   question: Question;
   close: () => void;
   solve: () => void;
   userId?: string;
+  next?: Question;
+  advance: (q: Question) => void;
 }) {
   const [data, set] = useState<{ prompt: string; options: string[] }>();
   const [result, show] = useState<{ correct: boolean; solution: string }>();
-  const [error, fail] = useState(false),
-    [busy, wait] = useState(false);
+  const [selected, select] = useState<number>();
+  const [misses, miss] = useState<number[]>([]);
+  const [busy, wait] = useState(false),
+    [error, fail] = useState(false),
+    [expanded, reveal] = useState(false);
+  const [reload, refresh] = useState(0);
+  const request = React.useRef<string | undefined>(undefined);
+  const title = React.useRef<HTMLHeadingElement>(null);
+  const feedback = React.useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (result) feedback.current?.scrollIntoView?.({ block: "nearest" });
+  }, [result, expanded]);
   const path = "questions/" + question.id;
   useEffect(() => {
+    let live = true;
+    title.current?.focus({ preventScroll: true });
+    title.current?.scrollIntoView?.({ block: "nearest" });
     api(path)
-      .then(set)
-      .catch(() => fail(true));
-  }, [path]);
+      .then((d) => {
+        if (live) set(d);
+      })
+      .catch(() => {
+        if (live) fail(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [path, reload]);
+  async function answer(i: number) {
+    if (busy || result || misses.includes(i)) return;
+    wait(true);
+    fail(false);
+    select(i);
+    request.current ??= crypto.randomUUID();
+    try {
+      const r = await api(path + "/answer", i, userId, request.current);
+      request.current = undefined;
+      show(r);
+      reveal(r.correct);
+      if (r.correct) solve();
+      else miss((m) => [...m, i]);
+    } catch {
+      fail(true);
+    } finally {
+      wait(false);
+    }
+  }
+  const right = result?.correct;
+  const attempt = misses.length + (right ? 1 : 0);
   return (
-    <section className="panel p-7">
-      <button
-        onClick={close}
-        className="float-right"
-        aria-label="Close problem"
-      >
-        <X />
-      </button>
-      <h2>{question.title}</h2>
-      <p>{data?.prompt}</p>
-      {data?.options.map((o, i) => (
-        <button
-          key={i}
-          disabled={busy || result?.correct}
-          className="option"
-          onClick={async () => {
-            wait(true);
-            fail(false);
-            try {
-              const r = await api(path + "/answer", i, userId);
-              show(r);
-              if (r.correct) solve();
-            } catch {
-              fail(true);
-            } finally {
-              wait(false);
-            }
-          }}
-        >
-          {String.fromCharCode(65 + i)}.　{o}
+    <section className="panel quiz">
+      <div className="quiz-top">
+        <small>{question.difficulty || "Practice"}</small>
+        <span>
+          {result ? "Attempt " + attempt : "Attempt " + (attempt + 1)}
+        </span>
+        <button aria-label="Close problem" onClick={close}>
+          <X size={20} />
         </button>
-      ))}
-      <div role="status">
-        {error
-          ? "Unable to load. Close and try again."
-          : result && (
-              <p>
-                <b>{result.correct ? "Correct!" : "Try again."}</b>{" "}
-                {result.solution}
-              </p>
-            )}
       </div>
+      <h2 tabIndex={-1} ref={title}>
+        {question.title}
+      </h2>
+      {!data && !error && <p role="status">Loading question…</p>}
+      {data && (
+        <>
+          <p>{data.prompt}</p>
+          <div className="answers" role="group" aria-label="Choose an answer">
+            {data.options.map((o, i) => {
+              const picked = selected === i;
+              const wrong = misses.includes(i);
+              const state =
+                picked && right
+                  ? "correct"
+                  : wrong
+                    ? "incorrect"
+                    : picked
+                      ? "checking"
+                      : "";
+              return (
+                <button
+                  key={i}
+                  className={"answer " + state}
+                  disabled={busy || !!result || wrong || error}
+                  aria-pressed={picked}
+                  onClick={() => answer(i)}
+                >
+                  <b>{String.fromCharCode(65 + i)}</b>
+                  <span>{o}</span>
+                  {state === "correct" ? (
+                    <CheckCircle2 aria-label="Correct" />
+                  ) : wrong ? (
+                    <X aria-label="Incorrect" />
+                  ) : picked && busy ? (
+                    <span>Checking…</span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+      {error && (
+        <div role="alert" className="quiz-error">
+          {data
+            ? "Couldn’t confirm your answer."
+            : "Couldn’t load the question."}{" "}
+          <button
+            onClick={() => {
+              fail(false);
+              if (selected !== undefined) answer(selected);
+              else refresh((n) => n + 1);
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+      {result ? (
+        <div
+          key={attempt}
+          ref={feedback}
+          className={"feedback " + (right ? "correct" : "incorrect")}
+        >
+          <div role="status" className="verdict">
+            {right ? <CheckCircle2 /> : <X />}
+            <div>
+              <b>
+                {right
+                  ? attempt === 1
+                    ? "Correct on the first try!"
+                    : "Correct!"
+                  : "Not quite."}
+              </b>
+              <div>
+                {right
+                  ? "Solved in " +
+                    attempt +
+                    (attempt === 1 ? " attempt." : " attempts.")
+                  : "Option " +
+                    String.fromCharCode(65 + selected!) +
+                    " is incorrect. Try another choice or review the solution."}
+              </div>
+            </div>
+          </div>
+          <div className="quiz-actions">
+            {right ? (
+              <button
+                className="primary"
+                onClick={() => (next ? advance(next) : close())}
+              >
+                {next ? "Next question" : "Back to problems"}
+                <ArrowRight size={16} />
+              </button>
+            ) : (
+              <button
+                className="primary"
+                onClick={() => {
+                  title.current?.focus();
+                  show(undefined);
+                  select(undefined);
+                  reveal(false);
+                }}
+              >
+                Try again
+              </button>
+            )}
+            <button aria-expanded={expanded} onClick={() => reveal(!expanded)}>
+              {expanded ? "Hide solution" : "Show solution"}
+            </button>
+          </div>
+          {expanded && (
+            <div className="explain">
+              <b>Solution</b>
+              <p>{result.solution}</p>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="quiz-help" role="status">
+          {busy
+            ? "Checking your answer…"
+            : data && !error
+              ? misses.length
+                ? "Choose a different answer."
+                : "Select an answer to check it instantly."
+              : ""}
+        </div>
+      )}
     </section>
   );
 }
@@ -487,6 +637,15 @@ function Workspace({
         (filter === "Solved" && marks.includes(q.id)) ||
         (filter === "Free" && q.free)),
   );
+  const remaining = visible.filter(
+    (q) =>
+      (data.fullAccess || q.free) &&
+      q.id !== active?.id &&
+      !marks.includes(q.id),
+  );
+  const nextQuestion =
+    remaining.find((q) => items.indexOf(q) > items.indexOf(active!)) ??
+    remaining[0];
   const selectTopic = (i: number) => {
     read(undefined);
     open(undefined);
@@ -800,6 +959,9 @@ function Workspace({
                 </>
               ) : active ? (
                 <Problem
+                  key={active.id}
+                  next={nextQuestion}
+                  advance={open}
                   question={active}
                   userId={user?.id}
                   close={() => open(undefined)}
