@@ -1,0 +1,1188 @@
+{
+  "topics": [
+    {
+      "topic": "Percentage",
+      "items": [
+        {
+          "id": "q0",
+          "title": "Reversing an increase",
+          "difficulty": "Easy",
+          "sample": {
+            "prompt": "A shop sold 20% more notebooks this month than last month. This month it sold 360. How many notebooks did the shop sell last month?",
+            "options": [
+              "288",
+              "320",
+              "340",
+              "300"
+            ],
+            "answer": 3,
+            "solution": "If last month is 100 parts, this month is 120. Divide 360 by 1.20 to get 300. Check that 20% of 300 is 60, giving 360 in total."
+          }
+        },
+        {
+          "id": "q1",
+          "title": "Workshop attendance",
+          "difficulty": "Easy",
+          "sample": {
+            "prompt": "A college has 480 students in one programme and 320 in another. The placement workshop attracts 35% of the first group and 45% of the second. How many students attend altogether?",
+            "options": [
+              "296",
+              "324",
+              "308",
+              "312"
+            ],
+            "answer": 3,
+            "solution": "The first group sends 480 × 35/100 = 168 students. The second sends 320 × 45/100 = 144. Add the counts to get 312."
+          }
+        },
+        {
+          "id": "q2",
+          "title": "Club membership",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q3",
+          "title": "Exam percentage",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q4",
+          "title": "A pay rise",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q5",
+          "title": "A fixed grocery budget",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q6",
+          "title": "Counting registered voters",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q7",
+          "title": "Two years of population change",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q8",
+          "title": "Comparing incomes",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q9",
+          "title": "A garden changes shape",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q10",
+          "title": "Passing two exams",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q11",
+          "title": "Water lost during drying",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q12",
+          "title": "Finding the pass mark",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q13",
+          "title": "Working back from savings",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q14",
+          "title": "Rice at a lower price",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "h0",
+          "title": "Percentage · 001"
+        },
+        {
+          "id": "h1",
+          "title": "Percentage · 002"
+        },
+        {
+          "id": "h2",
+          "title": "Percentage · 003"
+        },
+        {
+          "id": "h3",
+          "title": "Percentage · 004"
+        },
+        {
+          "id": "h4",
+          "title": "Percentage · 005"
+        },
+        {
+          "id": "h5",
+          "title": "Percentage · 006"
+        },
+        {
+          "id": "h6",
+          "title": "Percentage · 007"
+        },
+        {
+          "id": "h7",
+          "title": "Percentage · 008"
+        },
+        {
+          "id": "h8",
+          "title": "Percentage · 009"
+        },
+        {
+          "id": "h9",
+          "title": "Percentage · 010"
+        },
+        {
+          "id": "h10",
+          "title": "Percentage · 011"
+        },
+        {
+          "id": "h11",
+          "title": "Percentage · 012"
+        },
+        {
+          "id": "h12",
+          "title": "Percentage · 013"
+        },
+        {
+          "id": "h13",
+          "title": "Percentage · 014"
+        },
+        {
+          "id": "h14",
+          "title": "Percentage · 015"
+        },
+        {
+          "id": "h15",
+          "title": "Percentage · 016"
+        },
+        {
+          "id": "h16",
+          "title": "Percentage · 017"
+        },
+        {
+          "id": "h17",
+          "title": "Percentage · 018"
+        },
+        {
+          "id": "h18",
+          "title": "Percentage · 019"
+        }
+      ]
+    },
+    {
+      "topic": "Ratio & Proportion",
+      "items": [
+        {
+          "id": "q15",
+          "title": "Splitting money",
+          "difficulty": "Easy",
+          "sample": {
+            "prompt": "A and B divide ₹720 in the ratio 4 to 5, respectively. How much does B receive?",
+            "options": [
+              "₹320",
+              "₹360",
+              "₹400",
+              "₹450"
+            ],
+            "answer": 2,
+            "solution": "There are 4 + 5 = 9 parts. Each is ₹720 ÷ 9 = ₹80. B receives 5 × ₹80 = ₹400."
+          }
+        },
+        {
+          "id": "q16",
+          "title": "Combining two ratios",
+          "difficulty": "Easy",
+          "sample": {
+            "prompt": "The ratio of A to B is 2 to 3. The ratio of B to C is 4 to 5. What is the combined ratio A to B to C?",
+            "options": [
+              "2 : 3 : 5",
+              "8 : 12 : 15",
+              "6 : 9 : 10",
+              "8 : 10 : 15"
+            ],
+            "answer": 1,
+            "solution": "Multiply 2 to 3 by 4 to get 8 to 12. Multiply 4 to 5 by 3 to get 12 to 15. The shared value 12 joins the ratios into 8 to 12 to 15."
+          }
+        },
+        {
+          "id": "q17",
+          "title": "Scaling a recipe",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q18",
+          "title": "Missing term in a proportion",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q19",
+          "title": "Class size by group",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q20",
+          "title": "Ages over time",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q21",
+          "title": "Adding water to milk",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q22",
+          "title": "Using the difference",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q23",
+          "title": "Two matching ratios",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q24",
+          "title": "Counting coins",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q25",
+          "title": "Income and savings",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q26",
+          "title": "Adding to both numbers",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q27",
+          "title": "Replacing part of a mixture",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q28",
+          "title": "Three unequal shares",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q29",
+          "title": "Direct and inverse proportion",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "h19",
+          "title": "Ratio & Proportion · 020"
+        },
+        {
+          "id": "h20",
+          "title": "Ratio & Proportion · 021"
+        },
+        {
+          "id": "h21",
+          "title": "Ratio & Proportion · 022"
+        },
+        {
+          "id": "h22",
+          "title": "Ratio & Proportion · 023"
+        },
+        {
+          "id": "h23",
+          "title": "Ratio & Proportion · 024"
+        },
+        {
+          "id": "h24",
+          "title": "Ratio & Proportion · 025"
+        },
+        {
+          "id": "h25",
+          "title": "Ratio & Proportion · 026"
+        },
+        {
+          "id": "h26",
+          "title": "Ratio & Proportion · 027"
+        },
+        {
+          "id": "h27",
+          "title": "Ratio & Proportion · 028"
+        },
+        {
+          "id": "h28",
+          "title": "Ratio & Proportion · 029"
+        },
+        {
+          "id": "h29",
+          "title": "Ratio & Proportion · 030"
+        },
+        {
+          "id": "h30",
+          "title": "Ratio & Proportion · 031"
+        },
+        {
+          "id": "h31",
+          "title": "Ratio & Proportion · 032"
+        },
+        {
+          "id": "h32",
+          "title": "Ratio & Proportion · 033"
+        },
+        {
+          "id": "h33",
+          "title": "Ratio & Proportion · 034"
+        },
+        {
+          "id": "h34",
+          "title": "Ratio & Proportion · 035"
+        }
+      ]
+    },
+    {
+      "topic": "Profit & Loss",
+      "items": [
+        {
+          "id": "q30",
+          "title": "Profit on a sale",
+          "difficulty": "Easy",
+          "sample": {
+            "prompt": "A shop buys an item for ₹800 and sells it for ₹920. What is the profit as a percentage of the cost price?",
+            "options": [
+              "12%",
+              "13%",
+              "15%",
+              "20%"
+            ],
+            "answer": 2,
+            "solution": "The profit is ₹920 − ₹800 = ₹120. Relative to the ₹800 cost, that is 120 ÷ 800 × 100 = 15%."
+          }
+        },
+        {
+          "id": "q32",
+          "title": "Cost before a loss",
+          "difficulty": "Easy",
+          "sample": {
+            "prompt": "A shop sells a bag for ₹450, losing 10% of the amount it originally paid. How much did the shop pay for the bag?",
+            "options": [
+              "₹495",
+              "₹500",
+              "₹405",
+              "₹550"
+            ],
+            "answer": 1,
+            "solution": "₹450 represents 90% of the cost. Divide ₹450 by 0.90 to get ₹500. The ₹50 loss is 10% of ₹500."
+          }
+        },
+        {
+          "id": "q33",
+          "title": "Setting a selling price",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q35",
+          "title": "Markup followed by discount",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q37",
+          "title": "Buying and selling pens",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q38",
+          "title": "Two successive discounts",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q40",
+          "title": "Weight and selling price",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q41",
+          "title": "From loss to profit",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q42",
+          "title": "Buying and selling oranges",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q44",
+          "title": "Setting the list price",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "h35",
+          "title": "Profit & Loss · 036"
+        },
+        {
+          "id": "h36",
+          "title": "Profit & Loss · 037"
+        },
+        {
+          "id": "h37",
+          "title": "Profit & Loss · 038"
+        },
+        {
+          "id": "h38",
+          "title": "Profit & Loss · 039"
+        },
+        {
+          "id": "h39",
+          "title": "Profit & Loss · 040"
+        },
+        {
+          "id": "h40",
+          "title": "Profit & Loss · 041"
+        },
+        {
+          "id": "h41",
+          "title": "Profit & Loss · 042"
+        },
+        {
+          "id": "h42",
+          "title": "Profit & Loss · 043"
+        },
+        {
+          "id": "h43",
+          "title": "Profit & Loss · 044"
+        },
+        {
+          "id": "h44",
+          "title": "Profit & Loss · 045"
+        },
+        {
+          "id": "h45",
+          "title": "Profit & Loss · 046"
+        },
+        {
+          "id": "h46",
+          "title": "Profit & Loss · 047"
+        },
+        {
+          "id": "h47",
+          "title": "Profit & Loss · 048"
+        },
+        {
+          "id": "h48",
+          "title": "Profit & Loss · 049"
+        },
+        {
+          "id": "h49",
+          "title": "Profit & Loss · 050"
+        },
+        {
+          "id": "h50",
+          "title": "Profit & Loss · 051"
+        },
+        {
+          "id": "h51",
+          "title": "Profit & Loss · 052"
+        },
+        {
+          "id": "h52",
+          "title": "Profit & Loss · 053"
+        }
+      ]
+    },
+    {
+      "topic": "Partnership",
+      "items": [
+        {
+          "id": "q31",
+          "title": "Dividing a year’s profit",
+          "difficulty": "Easy",
+          "sample": {
+            "prompt": "A invests ₹12,000 and B invests ₹18,000 for the same year. They divide ₹7,500 profit in proportion to their investments. How much profit does B receive?",
+            "options": [
+              "₹3,000",
+              "₹4,000",
+              "₹5,000",
+              "₹4,500"
+            ],
+            "answer": 3,
+            "solution": "The total capital is ₹30,000. B provides 18,000/30,000 = 3/5 of it. B’s profit is ₹7,500 × 3/5 = ₹4,500."
+          }
+        },
+        {
+          "id": "q34",
+          "title": "Different investment periods",
+          "difficulty": "Easy",
+          "sample": {
+            "prompt": "A invests ₹5,000 for 12 months. B invests ₹5,000 for 6 months. They share ₹900 in proportion to the amount each invested multiplied by the months invested. What is A’s share?",
+            "options": [
+              "₹450",
+              "₹300",
+              "₹600",
+              "₹500"
+            ],
+            "answer": 2,
+            "solution": "The time ratio is 12 to 6, or 2 to 1. A receives two of three parts, so ₹900 × 2/3 = ₹600."
+          }
+        },
+        {
+          "id": "q36",
+          "title": "Joining a partnership late",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q39",
+          "title": "Three investors",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q43",
+          "title": "Withdrawing part of an investment",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "h53",
+          "title": "Partnership · 054"
+        },
+        {
+          "id": "h54",
+          "title": "Partnership · 055"
+        },
+        {
+          "id": "h55",
+          "title": "Partnership · 056"
+        },
+        {
+          "id": "h56",
+          "title": "Partnership · 057"
+        },
+        {
+          "id": "h57",
+          "title": "Partnership · 058"
+        },
+        {
+          "id": "h58",
+          "title": "Partnership · 059"
+        },
+        {
+          "id": "h59",
+          "title": "Partnership · 060"
+        },
+        {
+          "id": "h60",
+          "title": "Partnership · 061"
+        },
+        {
+          "id": "h61",
+          "title": "Partnership · 062"
+        },
+        {
+          "id": "h62",
+          "title": "Partnership · 063"
+        },
+        {
+          "id": "h63",
+          "title": "Partnership · 064"
+        },
+        {
+          "id": "h64",
+          "title": "Partnership · 065"
+        },
+        {
+          "id": "h65",
+          "title": "Partnership · 066"
+        },
+        {
+          "id": "h66",
+          "title": "Partnership · 067"
+        },
+        {
+          "id": "h67",
+          "title": "Partnership · 068"
+        }
+      ]
+    },
+    {
+      "topic": "Time & Work",
+      "items": [
+        {
+          "id": "q60",
+          "title": "Two people working together",
+          "difficulty": "Easy",
+          "sample": {
+            "prompt": "A can complete a job in 10 days and B in 15 days. They work steadily and can divide the job without slowing each other down. How many days will they need if they start together?",
+            "options": [
+              "5 days",
+              "8 days",
+              "6 days",
+              "12.5 days"
+            ],
+            "answer": 2,
+            "solution": "A completes 1/10 per day and B completes 1/15. Their sum is 3/30 + 2/30 = 1/6. At that rate they finish in 6 days."
+          }
+        },
+        {
+          "id": "q61",
+          "title": "Changing team size",
+          "difficulty": "Easy",
+          "sample": {
+            "prompt": "A team of 12 workers finishes a job in 15 days. All workers do the same amount each day. How many days would 20 workers need for the same job?",
+            "options": [
+              "10 days",
+              "9 days",
+              "25 days",
+              "8 days"
+            ],
+            "answer": 1,
+            "solution": "The job takes 12 × 15 = 180 worker-days. With 20 people contributing each day, the team needs 180 ÷ 20 = 9 days."
+          }
+        },
+        {
+          "id": "q62",
+          "title": "A quarter of a project",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q63",
+          "title": "Combining work rates",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q64",
+          "title": "Meeting a shorter deadline",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q65",
+          "title": "Finding one worker’s time",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q66",
+          "title": "One worker leaves",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q67",
+          "title": "Different working speeds",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q68",
+          "title": "Hours per shift",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q69",
+          "title": "Working on alternate days",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q70",
+          "title": "Operators and assistants",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q71",
+          "title": "Three pairs of workers",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q72",
+          "title": "Finishing the remaining work",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q73",
+          "title": "Hiring extra workers",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q74",
+          "title": "Sharing wages by work done",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "h68",
+          "title": "Time & Work · 069"
+        },
+        {
+          "id": "h69",
+          "title": "Time & Work · 070"
+        },
+        {
+          "id": "h70",
+          "title": "Time & Work · 071"
+        },
+        {
+          "id": "h71",
+          "title": "Time & Work · 072"
+        },
+        {
+          "id": "h72",
+          "title": "Time & Work · 073"
+        },
+        {
+          "id": "h73",
+          "title": "Time & Work · 074"
+        },
+        {
+          "id": "h74",
+          "title": "Time & Work · 075"
+        },
+        {
+          "id": "h75",
+          "title": "Time & Work · 076"
+        },
+        {
+          "id": "h76",
+          "title": "Time & Work · 077"
+        },
+        {
+          "id": "h77",
+          "title": "Time & Work · 078"
+        },
+        {
+          "id": "h78",
+          "title": "Time & Work · 079"
+        },
+        {
+          "id": "h79",
+          "title": "Time & Work · 080"
+        },
+        {
+          "id": "h80",
+          "title": "Time & Work · 081"
+        },
+        {
+          "id": "h81",
+          "title": "Time & Work · 082"
+        },
+        {
+          "id": "h82",
+          "title": "Time & Work · 083"
+        },
+        {
+          "id": "h83",
+          "title": "Time & Work · 084"
+        },
+        {
+          "id": "h84",
+          "title": "Time & Work · 085"
+        }
+      ]
+    },
+    {
+      "topic": "Pipes & Cisterns",
+      "items": [
+        {
+          "id": "q45",
+          "title": "Two filling pipes",
+          "difficulty": "Easy",
+          "sample": {
+            "prompt": "Pipe A fills an empty tank in 12 hours. Pipe B fills the same tank in 18 hours. Both have steady flow rates. How long will they take if opened together on an empty tank?",
+            "options": [
+              "6 h 30 min",
+              "7 h 12 min",
+              "7 h 30 min",
+              "15 h"
+            ],
+            "answer": 1,
+            "solution": "Choose 36 units for the tank because both 12 and 18 divide into 36. A adds 36 ÷ 12 = 3 units per hour and B adds 2. Together they add 5. The tank takes 36 ÷ 5 = 7.2 hours. The 0.2 hour equals 12 minutes, giving 7 hours 12 minutes."
+          }
+        },
+        {
+          "id": "q46",
+          "title": "Finding the leak rate",
+          "difficulty": "Easy",
+          "sample": {
+            "prompt": "A tap normally fills a tank in 10 hours. With a steady leak, it takes 15 hours to fill the same tank. If the tap is closed, how long will the leak take to empty a full tank?",
+            "options": [
+              "25 hours",
+              "5 hours",
+              "30 hours",
+              "20 hours"
+            ],
+            "answer": 2,
+            "solution": "For a 30-unit tank, the tap adds 3 units per hour but the tank gains only 2. The leak removes 1 unit per hour. Emptying 30 units therefore takes 30 hours."
+          }
+        },
+        {
+          "id": "q47",
+          "title": "Part of a tank",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q48",
+          "title": "Two taps together",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q49",
+          "title": "Filling with a drain open",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "q50",
+          "title": "Two inlets and one drain",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q51",
+          "title": "Closing one tap",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q52",
+          "title": "Pipes of different speeds",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q53",
+          "title": "Time left for one pipe",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q54",
+          "title": "Finding tank capacity",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "q55",
+          "title": "Alternating pipes",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q56",
+          "title": "Three pairs of pipes",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q57",
+          "title": "Finding one pipe’s rate",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q58",
+          "title": "Draining a half-full tank",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "q59",
+          "title": "Comparing filling times",
+          "difficulty": "Tough"
+        },
+        {
+          "id": "h85",
+          "title": "Pipes & Cisterns · 086"
+        },
+        {
+          "id": "h86",
+          "title": "Pipes & Cisterns · 087"
+        },
+        {
+          "id": "h87",
+          "title": "Pipes & Cisterns · 088"
+        },
+        {
+          "id": "h88",
+          "title": "Pipes & Cisterns · 089"
+        },
+        {
+          "id": "h89",
+          "title": "Pipes & Cisterns · 090"
+        },
+        {
+          "id": "h90",
+          "title": "Pipes & Cisterns · 091"
+        },
+        {
+          "id": "h91",
+          "title": "Pipes & Cisterns · 092"
+        },
+        {
+          "id": "h92",
+          "title": "Pipes & Cisterns · 093"
+        },
+        {
+          "id": "h93",
+          "title": "Pipes & Cisterns · 094"
+        },
+        {
+          "id": "h94",
+          "title": "Pipes & Cisterns · 095"
+        },
+        {
+          "id": "h95",
+          "title": "Pipes & Cisterns · 096"
+        },
+        {
+          "id": "h96",
+          "title": "Pipes & Cisterns · 097"
+        },
+        {
+          "id": "h97",
+          "title": "Pipes & Cisterns · 098"
+        },
+        {
+          "id": "h98",
+          "title": "Pipes & Cisterns · 099"
+        },
+        {
+          "id": "h99",
+          "title": "Pipes & Cisterns · 100"
+        }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "session": 31,
+      "title": "What is a database? What is SQL?",
+      "phase": 1
+    },
+    {
+      "session": 1,
+      "title": "Read a table and filter rows",
+      "phase": 1
+    },
+    {
+      "session": 2,
+      "title": "Missing values and text",
+      "phase": 1
+    },
+    {
+      "session": 3,
+      "title": "From rows to groups",
+      "phase": 1
+    },
+    {
+      "session": 4,
+      "title": "Match customers to orders",
+      "phase": 1
+    },
+    {
+      "session": 5,
+      "title": "Find missing matches and managers",
+      "phase": 1
+    },
+    {
+      "session": 6,
+      "title": "Compare a value with a calculated result",
+      "phase": 1
+    },
+    {
+      "session": 7,
+      "title": "Rank within a team",
+      "phase": 1
+    },
+    {
+      "session": 8,
+      "title": "Compare dates and rolling totals",
+      "phase": 1
+    },
+    {
+      "session": 9,
+      "title": "Build a percentage from the right rows",
+      "phase": 1
+    },
+    {
+      "session": 10,
+      "title": "SQL interview rehearsal",
+      "phase": 1
+    },
+    {
+      "session": 11,
+      "title": "Estimate from a population",
+      "phase": 2
+    },
+    {
+      "session": 12,
+      "title": "Estimate from capacity",
+      "phase": 2
+    },
+    {
+      "session": 13,
+      "title": "Diagnose falling profit",
+      "phase": 2
+    },
+    {
+      "session": 14,
+      "title": "Decide whether to enter a market",
+      "phase": 2
+    },
+    {
+      "session": 15,
+      "title": "Find a source of growth",
+      "phase": 2
+    },
+    {
+      "session": 16,
+      "title": "Python values and decisions",
+      "phase": 3
+    },
+    {
+      "session": 17,
+      "title": "Lists and loops",
+      "phase": 3
+    },
+    {
+      "session": 18,
+      "title": "Write a reusable function",
+      "phase": 3
+    },
+    {
+      "session": 19,
+      "title": "Count clean labels",
+      "phase": 3
+    },
+    {
+      "session": 49,
+      "title": "Arrays in Python · Indexing and scanning",
+      "phase": 3
+    },
+    {
+      "session": 20,
+      "title": "Arrays · Detect duplicates with a set",
+      "phase": 3
+    },
+    {
+      "session": 21,
+      "title": "Frequency maps and pairs",
+      "phase": 3
+    },
+    {
+      "session": 22,
+      "title": "Two pointers without losing order",
+      "phase": 3
+    },
+    {
+      "session": 23,
+      "title": "Simple linear regression first",
+      "phase": 3
+    },
+    {
+      "session": 24,
+      "title": "Measure error on new examples",
+      "phase": 3
+    },
+    {
+      "session": 25,
+      "title": "Classify an outcome and choose a metric",
+      "phase": 3
+    },
+    {
+      "session": 41,
+      "title": "K-nearest neighbours (KNN)",
+      "phase": 3
+    },
+    {
+      "session": 42,
+      "title": "Decision trees · Follow a split",
+      "phase": 3
+    },
+    {
+      "session": 43,
+      "title": "Random forest · Combine many trees",
+      "phase": 3
+    },
+    {
+      "session": 44,
+      "title": "Gradient boosting · Learn from errors",
+      "phase": 3
+    },
+    {
+      "session": 45,
+      "title": "XGBoost · Control overfitting",
+      "phase": 3
+    },
+    {
+      "session": 46,
+      "title": "K-means clustering · Find customer groups",
+      "phase": 3
+    },
+    {
+      "session": 47,
+      "title": "Hierarchical clustering · Read a dendrogram",
+      "phase": 3
+    },
+    {
+      "session": 48,
+      "title": "DBSCAN clustering · Find dense regions and outliers",
+      "phase": 3
+    },
+    {
+      "session": 32,
+      "title": "What is an LLM?",
+      "phase": 3
+    },
+    {
+      "session": 33,
+      "title": "How LangChain fits together",
+      "phase": 3
+    },
+    {
+      "session": 34,
+      "title": "RAG from a PDF to an answer",
+      "phase": 3
+    },
+    {
+      "session": 35,
+      "title": "AI agents and agentic AI",
+      "phase": 3
+    },
+    {
+      "session": 36,
+      "title": "RAG vs agentic RAG",
+      "phase": 3
+    },
+    {
+      "session": 26,
+      "title": "LangGraph vs LangChain",
+      "phase": 3
+    },
+    {
+      "session": 27,
+      "title": "Summarise data without hiding outliers",
+      "phase": 3
+    },
+    {
+      "session": 28,
+      "title": "Probability and sampling uncertainty",
+      "phase": 3
+    },
+    {
+      "session": 29,
+      "title": "Make a decision from a test",
+      "phase": 3
+    },
+    {
+      "session": 30,
+      "title": "Choose a test for the question",
+      "phase": 3
+    },
+    {
+      "session": 37,
+      "title": "Build an AI project and write your résumé",
+      "phase": 4
+    },
+    {
+      "session": 38,
+      "title": "BlackRock · Defend your analysis",
+      "phase": 4
+    },
+    {
+      "session": 39,
+      "title": "EY · Solve a client problem",
+      "phase": 4
+    },
+    {
+      "session": 40,
+      "title": "ZS · Explain your project under pressure",
+      "phase": 4
+    }
+  ]
+}

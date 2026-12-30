@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "build",
+    "rootDir": "server"
+  },
+  "include": [
+    "server/app.ts",
+    "server/start.ts",
+    "server/db/release.ts",
+    "server/db/bootstrap.ts",
+    "server/db/seed.ts"
+  ]
+}

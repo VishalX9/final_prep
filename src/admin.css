@@ -1,0 +1,305 @@
+.ad {
+  display: grid;
+  grid-template-columns: 222px minmax(0, 1fr);
+  min-height: 100vh;
+  background: #f5f8fb;
+  color: #16374e;
+  font: 14px/1.5 system-ui;
+}
+.ad-rail,
+.ad-content,
+.ad-dialog form,
+.ad-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.ad-rail {
+  background: white;
+  padding: 24px 16px;
+  border-right: 1px solid #dfe8ef;
+  gap: 5px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+}
+.ad-rail a,
+.ad-line,
+.ad button,
+.ad-actions,
+.ad-top,
+.ad-search,
+.ad-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ad-rail a {
+  padding: 10px 13px;
+  border-radius: 9px;
+  font-weight: 550;
+  text-decoration: none;
+  color: #476277;
+}
+.ad-rail .brand {
+  font-size: 26px;
+  color: #176d98;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+.ad-rail small {
+  margin: 18px 13px 8px;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  color: #647b8e;
+  font-size: 11px;
+}
+.ad-rail a:hover,
+.ad-rail a[aria-current="true"] {
+  background: #e2f5f3;
+  color: #087467;
+}
+.ad-back {
+  margin-top: auto;
+}
+.ad-top,
+.ad-line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ad-top {
+  background: white;
+  padding: 16px 4%;
+  border-bottom: 1px solid #dee8ef;
+  font-weight: 600;
+}
+.ad-top i {
+  background: #d4f4ec;
+  border-radius: 50%;
+  color: #086b63;
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+}
+.ad-content {
+  max-width: 1300px;
+  margin: auto;
+  padding: 34px 4%;
+}
+.ad h1,
+.ad h2,
+.ad p {
+  margin: 0;
+  letter-spacing: normal;
+  line-height: 1.4;
+  max-width: none;
+}
+.ad h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.ad h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.ad p,
+.ad time,
+.ad-stat span,
+.ad-cards span,
+.ad-foot {
+  color: #536e81;
+}
+.ad button,
+.ad input,
+.ad select,
+.ad textarea,
+.ad-search {
+  font: inherit;
+  background: white;
+  color: inherit;
+  border: 1px solid #cedde6;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.ad button {
+  cursor: pointer;
+  font-weight: 550;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.ad button:enabled:hover {
+  background: #eef7fc;
+  border-color: #2980a6;
+  color: #145c80;
+}
+.ad button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ad button.ad-primary {
+  color: white;
+  background: #176e98;
+  border-color: #176e98;
+}
+.ad button.ad-primary:hover {
+  background: #115375;
+  color: white;
+}
+.ad-cards,
+.ad-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.ad-cards > div,
+.ad-box,
+.ad-table,
+.ad-dialog {
+  background: white;
+  border: 1px solid #dee8ef;
+  border-radius: 14px;
+  box-shadow: 0 3px 8px #193a5105;
+}
+.ad-cards > div,
+.ad-box {
+  padding: 22px;
+  display: grid;
+  gap: 10px;
+}
+.ad-cards svg,
+.ad-event svg {
+  color: #098a80;
+}
+.ad-cards strong {
+  font-size: 30px;
+  line-height: 1.1;
+}
+.ad-stat,
+.ad-event {
+  display: grid;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0 2px;
+  border-top: 1px solid #edf1f4;
+  grid-template-columns: 2fr 1fr 2fr 60px;
+  overflow-wrap: anywhere;
+}
+.ad progress {
+  width: 100%;
+  accent-color: #169f90;
+  height: 10px;
+}
+.ad-event {
+  grid-template-columns: auto 1fr 2fr auto;
+}
+.ad-table {
+  overflow: auto;
+}
+.ad table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+.ad td,
+.ad th {
+  padding: 14px;
+  border-bottom: 1px solid #eaf0f4;
+  max-width: 350px;
+  overflow-wrap: anywhere;
+}
+.ad th {
+  background: #f9fbfc;
+  color: #557084;
+  font-weight: 600;
+}
+.ad tr:hover {
+  background: #f8fcff;
+}
+.ad-actions {
+  flex-wrap: wrap;
+}
+.ad-search input {
+  border: 0;
+  padding: 2px;
+  width: 100%;
+}
+.ad-dialog {
+  margin: auto;
+  width: min(540px, 94vw);
+  max-height: 90dvh;
+  padding: 24px;
+  color: inherit;
+}
+.ad-dialog::backdrop {
+  background: #102d4366;
+}
+.ad-dialog label {
+  gap: 6px;
+  font-weight: 550;
+}
+.ad-dialog :is(input, select, textarea):not([type="radio"], [type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+}
+.ad-dialog textarea {
+  min-height: 100px;
+}
+.ad-grid {
+  grid-template-columns: 1fr 1fr;
+}
+.ad-error,
+.ad-notice {
+  padding: 12px;
+  background: #def6ee;
+  color: #075e51;
+  border-radius: 8px;
+}
+.ad-error {
+  background: #fff1ed;
+  color: #993821;
+}
+@media (max-width: 950px) {
+  .ad {
+    display: block;
+  }
+  .ad-rail {
+    position: static;
+    flex-direction: row;
+    height: auto;
+    padding: 10px;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .ad-rail small {
+    display: none;
+  }
+  .ad-back {
+    margin: auto;
+  }
+  .ad-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ad-top {
+    flex-wrap: wrap;
+  }
+  .ad-stat,
+  .ad-event {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ad-cards > div,
+  .ad-box {
+    padding: 14px;
+  }
+  .ad h1 {
+    font-size: 24px;
+  }
+  .ad-grid {
+    grid-template-columns: 1fr;
+  }
+}

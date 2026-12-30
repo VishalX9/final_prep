@@ -1,0 +1,15 @@
+*
+!package.json
+!package-lock.json
+!index.html
+!src/
+!src/**
+!server/
+!server/**
+!drizzle/
+!drizzle/**
+!tsconfig*.json
+!vite.config.ts
+!tests/
+!tests/**
+**/.env*

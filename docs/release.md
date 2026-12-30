@@ -1,0 +1,25 @@
+# Release and rollback runbook
+
+No deployment is implied by the build. Obtain owner approval for the hosting target, public domain, identity migration, administrator, data handling and production release. Do not expose a development server or the handover archive.
+
+## Build and configuration
+
+Build from final_prep only. Use the Dockerfile or the Node build documented in README. Ship package metadata, runtime dependencies, build, dist, drizzle and server/private/v24. Only the explicit frontend asset handler may serve dist. Never mount the entire working directory or the private snapshot as a public static root. Exclude local configuration and credentials from images and artifacts.
+
+Set APP_ENV to staging or production. Set APP_ORIGIN to the canonical HTTPS origin without a trailing slash. Register the exact origin plus /api/auth/google/callback in that environment's Google web client. Set OAUTH_CLIENT_ID, OAUTH_CLIENT_SECRET and OAUTH_REDIRECT_URI through the hosting secrets manager. Configure the edge to terminate TLS, redirect HTTP, pass the correct Host header and remove spoofed forwarding headers. Use TRUSTED_PROXY_CIDRS only for known ingress addresses. Without it the server identifies callers by peer address. The local 300 requests per minute per IP and 15 login attempts per minute are per process. Configure shared edge limits and validate them for campus traffic before scaling.
+
+Set NEON_BRANCH to the stage name, NEON_BRANCH_ID to the actual branch ID, and EXPECTED_NEON_BRANCH_ID independently from the approved target. Pin EXPECTED_NEON_HOST to the exact pooled hostname and EXPECTED_NEON_DIRECT_HOST to the direct hostname. Supply DATABASE_URL to the runtime using an application role without DDL rights. Supply DATABASE_URL_UNPOOLED only to the maintenance job with migration privileges. Use a separate staging database with sanitized data. Runtime checks the branch identity over verified TLS before serving. It never runs migrations automatically.
+
+## Rehearsal
+
+1. Record the artifact digest, schema history, source data counts and current release. Create a managed restore point or encrypted backup. Restore to a separate isolated target and compare counts, roles, privileges and student progress. Stop if the restore cannot be verified.
+2. After explicit target approval run the maintenance entry points with that target's approved branch ID as the final argument. Use `node build/db/release.js --release "$EXPECTED_NEON_BRANCH_ID"` and then `node build/db/seed.js --release "$EXPECTED_NEON_BRANCH_ID"`. Inspect applied migration metadata and curriculum counts. Never reset an existing database to force seed success.
+3. For verified owner provisioning, set PREPP_ADMIN_EMAIL on the trusted server before login. Do not run manual bootstrap with that setting. For manual provisioning in an unconfigured environment, use a protected operator job only after verifying the specific owner account. The bootstrap invocation is `node build/db/bootstrap.js --release "$EXPECTED_NEON_BRANCH_ID" "$APPROVED_USER_UUID"`. The local equivalent is `node --env-file=.env.local build/db/bootstrap.js "$APPROVED_USER_UUID"`. Remove elevated credentials from runtime.
+4. Run npm start. Set PORT as required by the approved host. Probe /api/health for liveness and /api/ready for curriculum readiness. Confirm Google login on the public HTTPS hostname, secure cookies, account switching, logout, two-device progress, offline conflicts, admin isolation and denial of direct private asset URLs. Verify mobile, actual YouTube playback, SQL worker, timers, PDFs, archive downloads and content rights. Test a controlled staging load ramp with approved ceilings, database connection budget, latency, errors and restore checks. Never aim a load test at v24 or production.
+5. For existing students, obtain an authorized D1 snapshot and verified mapping from original identities to Google subjects. Reconcile every user, resource key and completion. Preserve the old system through cutover. Do not import session cookies, map by display name, or silently discard unmatched accounts. Keep the old product serving users until migration and all launch dependencies have been reviewed.
+
+## Rollback and operations
+
+Keep the previous artifact and configuration available. On errors, stop rollout and route to the known-good release. Preserve writes and reconcile them before switching data stores. Prefer forward-compatible corrective migrations. Restore backups only to isolated targets and compare before authorizing any replacement. Health failures, elevated server error rates, missing progress, wrong access or identity mix-ups are release blockers.
+
+Route structured error and slow-request output to the approved monitoring service. Do not capture OAuth query strings, cookies, tokens, request bodies, resource contents or secrets. Schedule expired session cleanup, backup restore drills, dependency review, deletion-request handling and access reviews. Set retention rules and alert thresholds with the owner before launch.
