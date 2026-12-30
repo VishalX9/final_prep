@@ -33,6 +33,40 @@ try {
           headers: { origin: "http://127.0.0.1:5173", "x-prepp-user": uid },
           payload,
         });
+      const note = {
+        key: "session-31",
+        body: "Private SQL reminder",
+        version: null,
+      };
+      assert.equal(
+        (await request("me/notes", 0, { ...note, key: "session-2" }))
+          .statusCode,
+        403,
+      );
+      const first = (await request("me/notes", 0, note)).json();
+      assert.ok(first.version);
+      assert.equal((await request("me/notes", 1)).json()[0].body, note.body);
+      assert.deepEqual((await request("me/notes", 2)).json(), []);
+      assert.equal(
+        (await request("me/notes", 2, { ...note, version: first.version }))
+          .statusCode,
+        409,
+      );
+      const edit = { ...note, version: first.version, body: "Updated" };
+      const updated = (await request("me/notes", 1, edit)).json();
+      assert.ok(updated.version);
+      assert.equal((await request("me/notes", 0, edit)).statusCode, 409);
+      assert.equal(
+        (
+          await request("me/notes", 0, {
+            ...note,
+            body: "",
+            version: updated.version,
+          })
+        ).statusCode,
+        200,
+      );
+      assert.deepEqual((await request("me/notes")).json(), []);
       const list = await request("catalog");
       assert.doesNotMatch(list.body, /"(prompt|content|solution|answer)":/);
       assert.deepEqual(

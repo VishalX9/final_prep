@@ -331,3 +331,18 @@ export const days = pgTable(
   },
   (t) => [primaryKey({ columns: [t.user_id, t.day] })],
 );
+
+export const lessonNotes = pgTable(
+  "lesson_notes",
+  {
+    user_id: user(),
+    lesson_key: lesson(),
+    body: text().notNull(),
+    version: uuid().defaultRandom().notNull(),
+    updated_at: created(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.user_id, t.lesson_key] }),
+    check("note_length", sql`char_length(${t.body}) between 1 and 10000`),
+  ],
+);

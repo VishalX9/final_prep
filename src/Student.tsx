@@ -1,3 +1,5 @@
+import { LessonNotes } from "./LessonNotes";
+import { PanelLeft, ChevronDown } from "lucide-react";
 import React, { useState } from "react";
 import {
   ArrowLeft,
@@ -33,11 +35,13 @@ export type Content = {
 const key = (l: Lesson) => "session-" + l.session;
 const href = (l: Lesson) => "#lesson-" + l.session;
 export function Dashboard({
+  userId,
   data,
   name,
   marks,
   resume,
 }: {
+  userId: string;
   data: Catalog;
   name: string;
   marks: string[];
@@ -112,6 +116,7 @@ export function Dashboard({
           </span>
         </a>
       )}
+      <LessonNotes userId={userId} available={available.map(key)} />
       <div className="s-grid">
         {[true, false].map((road) => {
           const rows = road
@@ -216,6 +221,8 @@ export function clip(r: Resource) {
   };
 }
 export function LessonView({
+  data,
+  userId,
   lesson,
   content,
   marks,
@@ -223,6 +230,8 @@ export function LessonView({
   finish,
   resource,
 }: {
+  data: Catalog;
+  userId: string;
   lesson: Lesson;
   content: Content;
   marks: string[];
@@ -258,88 +267,183 @@ export function LessonView({
       Done
     </label>
   );
+  const [hidden, hide] = useState(false);
+  const allowed = (l: Lesson) => l.free || data.fullAccess;
+  const list = data.lessons;
+  const pos = list.indexOf(lesson);
+  const before = list.slice(0, pos).reverse().find(allowed);
+  const after = list.slice(pos + 1).find(allowed);
+  const completed = list.filter((l) => marks.includes(key(l))).length;
+  const topics = [...new Set(list.map((l) => l.topic))];
   return (
     <article className="student lesson">
-      <a className="return" href={"#phase" + (lesson.phase - 1)}>
-        <ArrowLeft size={16} /> Back to roadmap
-      </a>
-      <div className="s-head">
-        <h1>{lesson.title}</h1>
-        <strong>
-          {lesson.topic} · {lesson.free ? "Free" : "Premium"}
-        </strong>
+      <div className="course-bar">
+        <button
+          className="fold"
+          aria-expanded={!hidden}
+          onClick={() => hide(!hidden)}
+        >
+          <PanelLeft size={17} /> Lessons
+        </button>
+        <a className="return" href={"#phase" + (lesson.phase - 1)}>
+          <ArrowLeft size={16} /> Back to roadmap
+        </a>
       </div>
-      <div className={video ? "l-grid" : ""}>
-        <div>
-          {video && (
-            <section className="panel screen">
-              <iframe
-                key={video.key}
-                src={video.embed}
-                title={video.title}
-                allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
-                allowFullScreen
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-              <div>
-                <div>
-                  <b>{video.title}</b>
-                  <span>
-                    {video.source} · {video.time}
-                  </span>
-                </div>
-                <a target="_blank" rel="noopener noreferrer" href={video.watch}>
-                  Watch on YouTube <ExternalLink size={15} />
-                </a>
-              </div>
-            </section>
-          )}
-          <section className="panel notes">
-            <h2>Overview</h2>
-            <p>{content.primer}</p>
-            <h2>Practice</h2>
-            <p>{content.practice}</p>
-            {links.map((l) => (
-              <div className="exercise" key={l.key}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer">
-                  {l.title} ↗
-                </a>
-                {check(l.key)}
-              </div>
-            ))}
-            <details>
-              <summary>Check your answer</summary>
-              <p>{content.self_check}</p>
-            </details>
-            <button className="primary" disabled={disabled} onClick={finish}>
-              <CheckCircle2 size={18} />
-              {marks.includes(content.key)
-                ? "Mark incomplete"
-                : "Mark complete"}
-            </button>
-          </section>
-        </div>
-        {video && (
-          <section className="panel playlist">
-            <h2>Lesson videos</h2>
-            {videos.map((v, i) => (
-              <div key={v.key} className={i === current ? "playing" : ""}>
-                <button aria-pressed={i === current} onClick={() => choose(i)}>
-                  {marks.includes(v.key) ? (
-                    <CheckCircle2 size={19} />
+      <div className={"course-layout" + (hidden ? " closed" : "")}>
+        <section className="panel syllabus" aria-label="Course lessons">
+          <div>
+            <small>Progress</small>
+            <b>
+              {completed} / {list.length}
+            </b>
+          </div>
+          <progress
+            className="map-meter"
+            max={list.length}
+            value={completed}
+            aria-label="Course progress"
+          />
+          {topics.map((topic) => (
+            <details key={topic} open={topic === lesson.topic}>
+              <summary>
+                {topic}
+                <ChevronDown size={16} />
+              </summary>
+              {list
+                .filter((l) => l.topic === topic)
+                .map((l) =>
+                  allowed(l) ? (
+                    <a
+                      key={key(l)}
+                      href={href(l)}
+                      aria-current={l === lesson ? "page" : undefined}
+                    >
+                      {marks.includes(key(l)) ? (
+                        <CheckCircle2 size={15} />
+                      ) : (
+                        <span>{list.indexOf(l) + 1}</span>
+                      )}
+                      {l.title}
+                    </a>
                   ) : (
-                    <PlayCircle size={19} />
-                  )}
-                  <b>{v.title}</b>
-                </button>
+                    <div key={key(l)} className="restricted">
+                      <LockKeyhole size={14} />
+                      {l.title}
+                    </div>
+                  ),
+                )}
+            </details>
+          ))}
+        </section>
+        <div className="lesson-body">
+          <div className="s-head">
+            <h1>{lesson.title}</h1>
+            <strong>
+              {lesson.topic} · {lesson.free ? "Free" : "Premium"}
+            </strong>
+          </div>
+          <div className="lesson-stack">
+            {video && (
+              <section className="panel screen">
+                <iframe
+                  key={video.key}
+                  src={video.embed}
+                  title={video.title}
+                  allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
                 <div>
-                  <span>{v.time}</span>
-                  {check(v.key)}
+                  <div>
+                    <b>{video.title}</b>
+                    <span>
+                      {video.source} · {video.time}
+                    </span>
+                  </div>
+                  <a
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={video.watch}
+                  >
+                    Watch on YouTube <ExternalLink size={15} />
+                  </a>
                 </div>
+              </section>
+            )}
+            <div className="panel lesson-actions">
+              {" "}
+              <button className="primary" disabled={disabled} onClick={finish}>
+                <CheckCircle2 size={18} />
+                {marks.includes(content.key)
+                  ? "Mark incomplete"
+                  : "Mark complete"}
+              </button>
+              <div>
+                {before && (
+                  <a title={before.title} href={href(before)}>
+                    <ArrowLeft size={16} /> Previous
+                  </a>
+                )}
+                {after ? (
+                  <a title={after.title} href={href(after)}>
+                    {list[pos + 1] === after
+                      ? "Next lesson"
+                      : "Next free lesson"}
+                    <ArrowRight size={16} />
+                  </a>
+                ) : (
+                  <a href="#dashboard">
+                    Dashboard <ArrowRight size={16} />
+                  </a>
+                )}
               </div>
-            ))}
-          </section>
-        )}
+            </div>
+            {video && (
+              <section className="panel playlist">
+                <h2>Lesson videos</h2>
+                {videos.map((v, i) => (
+                  <div key={v.key} className={i === current ? "playing" : ""}>
+                    <button
+                      aria-pressed={i === current}
+                      onClick={() => choose(i)}
+                    >
+                      {marks.includes(v.key) ? (
+                        <CheckCircle2 size={19} />
+                      ) : (
+                        <PlayCircle size={19} />
+                      )}
+                      <b>{v.title}</b>
+                    </button>
+                    <div>
+                      <span>{v.time}</span>
+                      {check(v.key)}
+                    </div>
+                  </div>
+                ))}
+              </section>
+            )}
+
+            <LessonNotes userId={userId} lessonKey={content.key} />
+            <section className="panel notes">
+              <h2>Overview</h2>
+              <p>{content.primer}</p>
+              <h2>Practice</h2>
+              <p>{content.practice}</p>
+              {links.map((l) => (
+                <div className="exercise" key={l.key}>
+                  <a href={l.url} target="_blank" rel="noopener noreferrer">
+                    {l.title} ↗
+                  </a>
+                  {check(l.key)}
+                </div>
+              ))}
+              <details>
+                <summary>Check your answer</summary>
+                <p>{content.self_check}</p>
+              </details>
+            </section>
+          </div>
+        </div>
       </div>
     </article>
   );

@@ -11,7 +11,11 @@ const d = w.document;
 import { readFileSync } from "node:fs";
 const raw = readFileSync("server/private/v24/track.js", "utf8").split("\n")[0];
 const track = JSON.parse(raw.slice(raw.indexOf("=") + 1).replace(/;$/, ""));
-const lessons = track.map((l, i) => ({ ...l, topic: "SQL", free: i < 2 }));
+const lessons = track.map((l, i) => ({
+  ...l,
+  topic: "SQL",
+  free: i < 2 || i === 4,
+}));
 const clips = track
   .flatMap((l) => l.videos)
   .map((v) => ({
@@ -28,10 +32,23 @@ const endpoints = {
   "/api/catalog": { lessons, topics: catalog.topics, resume: "session-1" },
   "/api/progress": ["session-31", "q0", "saveq1"],
   "/api/lessons/session-1": { ...track[1], links: clips },
+  "/api/me/notes": [],
   "/api/me/activity": { saved: true },
 };
 w.scrollTo = () => {};
-w.fetch = async (url) => ({ ok: true, json: async () => endpoints[url] });
+w.fetch = async (url, options = {}) => {
+  if (url === "/api/me/notes" && options.body) {
+    const saved = {
+      ...JSON.parse(options.body),
+      version: "new",
+      title: "SQL",
+      updated: new Date().toISOString(),
+    };
+    endpoints[url] = [saved];
+    return { ok: true, json: async () => saved };
+  }
+  return { ok: true, json: async () => endpoints[url] };
+};
 const bundle = buildSync({
   entryPoints: ["src/main.tsx"],
   bundle: true,
@@ -54,6 +71,23 @@ try {
   assert.ok(el(".s-access").textContent.includes("premium locked"));
   el(".s-next").click();
   await until(() => el("iframe"));
+  assert.equal(el(".syllabus [aria-current]").hash, "#lesson-1");
+  assert.equal(el(".lesson-actions a").hash, "#lesson-31");
+  assert.equal(
+    el(".lesson-actions a:last-child").hash,
+    "#lesson-" + lessons[4].session,
+  );
+  assert.ok(el(".syllabus .restricted"));
+  await until(() => el(".notebook textarea"));
+  const box = el(".notebook textarea");
+  Object.getOwnPropertyDescriptor(
+    w.HTMLTextAreaElement.prototype,
+    "value",
+  ).set.call(box, "Review SQL joins");
+  box.dispatchEvent(new w.Event("input", { bubbles: true }));
+  await until(() => !el(".note-actions button").disabled);
+  el(".note-actions button").click();
+  await until(() => el(".notebook").textContent.includes("Saved to dashboard"));
   const list = d.querySelectorAll(".playlist button");
   assert.equal(list.length, clips.length);
   for (const [i, v] of clips.entries()) {
@@ -74,6 +108,9 @@ try {
       v.start + "s",
     );
   }
+  w.location.hash = "dashboard";
+  await until(() => el(".notebook p")?.textContent === "Review SQL joins");
+  assert.equal(el(".notebook a").hash, "#lesson-1");
   console.log(
     "PASS progress, resume, premium labels and",
     clips.length,

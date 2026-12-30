@@ -4,6 +4,8 @@ import { z } from "zod";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { type Access, type DB, roadmap } from "./access.js";
 import {
+  lessonNotes,
+  lessons,
   profiles,
   sessions,
   users,
@@ -29,6 +31,63 @@ export function accountRoutes(app: FastifyInstance, db: DB, access: Access) {
       (r.method !== "GET" && r.headers.origin !== site().origin)
     )
       return res.code(403).send();
+  });
+  app.get("/api/me/notes", async (r) =>
+    db
+      .select({
+        key: lessonNotes.lesson_key,
+        title: lessons.title,
+        body: lessonNotes.body,
+        version: lessonNotes.version,
+        updated: lessonNotes.updated_at,
+      })
+      .from(lessonNotes)
+      .innerJoin(lessons, eq(lessons.key, lessonNotes.lesson_key))
+      .where(eq(lessonNotes.user_id, uid(r)))
+      .orderBy(sql`${lessonNotes.updated_at} desc`),
+  );
+  app.post("/api/me/notes", { bodyLimit: 65536 }, async (r, res) => {
+    const parsed = z
+      .object({
+        key: z.string().regex(/^session-[0-9]+$/),
+        body: z.string().trim().max(10000),
+        version: z.uuid().nullable(),
+      })
+      .strict()
+      .safeParse(r.body);
+    if (!parsed.success) return res.code(400).send();
+    const { key, body, version } = parsed.data;
+    const owner = uid(r);
+    const where = and(
+      eq(lessonNotes.user_id, owner),
+      eq(lessonNotes.lesson_key, key),
+      version ? eq(lessonNotes.version, version) : undefined,
+    );
+    if (!body) {
+      if (!version) return res.code(400).send();
+      const deleted = await db.delete(lessonNotes).where(where).returning();
+      return deleted.length ? { deleted: true } : res.code(409).send();
+    }
+    const entry = (await roadmap(db)).find((l) => l.key === key);
+    if (!entry || (!entry.free && !(await access.full(r))))
+      return res.code(403).send();
+    const [saved] = version
+      ? await db
+          .update(lessonNotes)
+          .set({
+            body,
+            version: sql`gen_random_uuid()`,
+            updated_at: new Date(),
+          })
+          .where(where)
+          .returning()
+      : await db
+          .insert(lessonNotes)
+          .values({ lesson_key: key, user_id: owner, body })
+          .onConflictDoNothing()
+          .returning();
+    if (!saved) return res.code(409).send();
+    return { version: saved.version, body: saved.body };
   });
   app.get("/api/me", async (r) => {
     const id = uid(r);

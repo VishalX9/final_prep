@@ -321,3 +321,212 @@
     gap: 10px;
   }
 }
+.course-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+.course-layout.closed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.closed .syllabus {
+  display: none;
+}
+.course-bar,
+.course-bar .fold,
+.lesson-actions,
+.lesson-actions > div,
+.lesson-actions a,
+.notebook h2,
+.note-actions,
+.notebook a,
+.syllabus > div,
+.syllabus summary,
+.syllabus a,
+.restricted {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.course-bar {
+  margin-bottom: 20px;
+  gap: 22px;
+  font-size: 14px;
+}
+.syllabus {
+  position: sticky;
+  top: 18px;
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+  padding: 20px 12px;
+  scrollbar-width: thin;
+}
+.syllabus > div,
+.syllabus summary,
+.lesson-actions {
+  justify-content: space-between;
+}
+.syllabus > div {
+  padding: 0 8px;
+  font-size: 13px;
+}
+.syllabus progress {
+  margin: 14px auto;
+  width: 94%;
+}
+.syllabus summary {
+  cursor: pointer;
+  padding: 13px 9px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.syllabus details[open] summary svg {
+  transform: rotate(180deg);
+}
+.syllabus details + details {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+}
+.syllabus a,
+.restricted {
+  font-size: 13px;
+  padding: 11px 9px;
+  line-height: 1.5;
+  border-radius: 8px;
+}
+.syllabus svg,
+.syllabus a span {
+  flex: none;
+  width: 17px;
+  text-align: center;
+  font-size: 12px;
+}
+.syllabus a svg {
+  color: var(--green);
+}
+.syllabus a[aria-current],
+.syllabus a:hover {
+  background: var(--soft);
+  color: var(--blue);
+}
+.syllabus a[aria-current] {
+  font-weight: 650;
+  box-shadow: inset 3px 0 var(--blue);
+}
+.restricted {
+  color: var(--muted);
+}
+.lesson-body .s-head {
+  margin: 0 0 17px;
+}
+.lesson-body .s-head h1 {
+  font-size: clamp(23px, 2.3vw, 29px);
+}
+.lesson-stack {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lesson-stack .notes {
+  max-width: none;
+  order: initial;
+}
+.lesson-actions,
+.note-actions {
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.lesson-actions {
+  padding: 14px 18px;
+}
+.lesson-actions .primary,
+.notebook .primary {
+  padding: 9px 14px;
+  font-size: 14px;
+}
+.lesson-actions a,
+.notebook a {
+  color: var(--blue);
+  font-weight: 600;
+  padding: 7px 3px;
+}
+.lesson-actions a:hover,
+.notebook a:hover {
+  text-decoration: underline;
+}
+.notebook {
+  padding: 22px;
+  margin-bottom: 20px;
+}
+.lesson-stack .notebook {
+  margin: 0;
+}
+.notebook h2 {
+  margin-bottom: 14px;
+  font-size: 18px;
+}
+.notebook h2 svg {
+  color: var(--blue);
+}
+.notebook textarea {
+  resize: vertical;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--ink);
+  padding: 14px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  display: block;
+  margin-bottom: 12px;
+}
+.note-actions span {
+  margin-left: auto;
+}
+.note-actions button:disabled {
+  opacity: 0.55;
+}
+.notebook details {
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+}
+.notebook summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.notebook time {
+  float: right;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.notebook p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  max-width: none;
+  margin: 12px 0;
+}
+@media (max-width: 840px) {
+  .course-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .syllabus {
+    position: static;
+    max-height: 235px;
+  }
+  .lesson-actions {
+    padding: 12px;
+  }
+  .lesson-actions > div {
+    flex-wrap: wrap;
+  }
+  .notebook time {
+    display: block;
+    float: none;
+  }
+}

@@ -528,6 +528,7 @@ function Workspace({
         ) : page === "#dashboard" && user ? (
           loaded ? (
             <Dashboard
+              userId={user.id}
               name={user.name || ""}
               data={data}
               resume={resume}
@@ -546,6 +547,8 @@ function Workspace({
             </p>
           ) : intro?.key === "session-" + lesson.session ? (
             <LessonView
+              userId={user!.id}
+              data={data}
               key={intro.key}
               lesson={lesson}
               content={intro}
