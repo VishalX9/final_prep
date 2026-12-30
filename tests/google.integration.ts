@@ -44,7 +44,7 @@ try {
         const rejected = await callback("invalid");
         assert.equal(rejected.headers.location, "/?login=failed");
         const result = await callback(google.searchParams.get("state")!);
-        assert.equal(result.headers.location, "/#practice");
+        assert.equal(result.headers.location, "/#dashboard");
         const sid = result.cookies.find((c) => c.name === "prepp_sid")!;
         assert.ok(sid.httpOnly);
         return { prepp_sid: sid.value };

@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import "./style.css";
+import { Dashboard, LessonView, type Content } from "./Student";
 import { persist, flush } from "./progress";
 type Question = {
   id: string;
@@ -31,7 +32,7 @@ type Question = {
   difficulty?: string;
   free: boolean;
 };
-type Catalog = {
+export type Catalog = {
   fullAccess?: boolean;
   topics: { topic: string; items: Question[] }[];
   lessons: {
@@ -228,10 +229,21 @@ function App() {
             <Layers size={30} strokeWidth={2.6} />
             prepp
           </a>
-          <a aria-current={/^#(phase|roadmap)/.test(route)} href="#roadmap">
+          {user && (
+            <a aria-current={route === "#dashboard"} href="#dashboard">
+              Dashboard
+            </a>
+          )}
+          <a
+            aria-current={/^#(phase|roadmap|lesson)/.test(route)}
+            href="#roadmap"
+          >
             Roadmap
           </a>
-          <a aria-current={route === "#practice"} href="#practice">
+          <a
+            aria-current={route.startsWith("#practice") || route === "#saved"}
+            href="#practice"
+          >
             Practice
           </a>
           <div className="account ml-auto flex items-center gap-3">
@@ -285,13 +297,8 @@ function Workspace({
   const [saving, busy] = useState(false);
   const [loaded, ready] = useState(!user);
   const revision = React.useRef(0);
-  const [intro, read] = useState<{
-    key: string;
-    primer: string;
-    practice: string;
-    self_check: string;
-    links: { key: string; title: string; url: string }[];
-  }>();
+  const [intro, read] = useState<Content>();
+  const [lessonError, setLessonError] = useState("");
   const [resume, resumeAt] = useState<string>();
   async function activity(
     lesson: string,
@@ -385,7 +392,7 @@ function Workspace({
     [error, fail] = useState(false);
   const [page, go] = useState(location.hash),
     [index, pick] = useState(
-      Number(location.hash.match(/^#phase([0-9]+)$/)?.[1] ?? 0),
+      Number(location.hash.match(/^#(?:phase|practice-)([0-9]+)$/)?.[1] ?? 0),
     ),
     [active, open] = useState<Question>();
   const [marks, mark] = useState<string[]>(() => {
@@ -412,7 +419,9 @@ function Workspace({
     window.onhashchange = () => {
       read(undefined);
       go(location.hash);
-      pick(Number(location.hash.match(/^#phase([0-9]+)$/)?.[1] ?? 0));
+      pick(
+        Number(location.hash.match(/^#(?:phase|practice-)([0-9]+)$/)?.[1] ?? 0),
+      );
       open(undefined);
       window.scrollTo(0, 0);
     };
@@ -422,9 +431,28 @@ function Workspace({
   const [filter, filterBy] = useState("All");
   useEffect(() => {
     search("");
-    filterBy("All");
+    filterBy(page === "#saved" ? "Saved" : "All");
     showLocked(false);
   }, [index, page]);
+  const lessonId = page.match(/^#lesson-(\d+)$/)?.[1];
+  const lesson = data?.lessons.find((l) => String(l.session) === lessonId);
+  useEffect(() => {
+    let live = true;
+    setLessonError("");
+    if (lesson && user && (lesson.free || data?.fullAccess)) {
+      const key = "session-" + lesson.session;
+      api("lessons/" + key)
+        .then((r) => {
+          if (live) read({ ...r, key });
+        })
+        .catch(() => {
+          if (live) setLessonError("Lesson unavailable. Refresh to retry.");
+        });
+    }
+    return () => {
+      live = false;
+    };
+  }, [lesson, user, data?.fullAccess]);
   if (!data)
     return (
       <main>
@@ -435,7 +463,7 @@ function Workspace({
     marks.includes("session-" + l.session),
   ).length;
   const percent = Math.round((done * 100) / Math.max(1, data.lessons.length));
-  const practice = page === "#practice",
+  const practice = /^#practice(?:-\d+)?$/.test(page) || page === "#saved",
     road = page === "#roadmap" || /^#phase[0-9]+$/.test(page);
   const phases = Array.from(
     { length: Math.max(0, ...data.lessons.map((l) => l.phase)) },
@@ -445,7 +473,10 @@ function Workspace({
       "Phase " + (i + 1),
   );
   const topics = data.topics,
-    items = topics[index]?.items ?? [];
+    items =
+      page === "#saved"
+        ? topics.flatMap((t) => t.items)
+        : (topics[index]?.items ?? []);
   const labels = practice ? topics.map((t) => t.topic) : phases;
   const count = items.filter((q) => marks.includes(q.id)).length;
   const visible = items.filter(
@@ -458,9 +489,8 @@ function Workspace({
   );
   const selectTopic = (i: number) => {
     read(undefined);
-    pick(i);
     open(undefined);
-    if (road) history.replaceState(null, "", "#phase" + i);
+    location.hash = road ? "phase" + i : "practice-" + i;
   };
   return (
     <>
@@ -491,7 +521,51 @@ function Workspace({
             </button>
           </div>
         )}
-        {!practice && !road ? (
+        {(page === "#dashboard" || lessonId) && !user ? (
+          <a className="primary mt-6" href="/api/auth/google">
+            Sign in with Google to continue
+          </a>
+        ) : page === "#dashboard" && user ? (
+          loaded ? (
+            <Dashboard
+              name={user.name || ""}
+              data={data}
+              resume={resume}
+              marks={marks}
+            />
+          ) : (
+            <p>Loading your progress…</p>
+          )
+        ) : lessonId ? (
+          !lesson || (!lesson.free && !data.fullAccess) ? (
+            <p>
+              Lesson unavailable for this account.{" "}
+              <a className="underline" href="#roadmap">
+                Return to roadmap
+              </a>
+            </p>
+          ) : intro?.key === "session-" + lesson.session ? (
+            <LessonView
+              key={intro.key}
+              lesson={lesson}
+              content={intro}
+              marks={marks}
+              disabled={saving || !loaded}
+              finish={() => toggle(intro.key)}
+              resource={async (id) => {
+                const done = !marks.includes(id);
+                if (await activity(intro.key, id, done)) {
+                  revision.current++;
+                  mark((m) =>
+                    done ? [...new Set([...m, id])] : m.filter((k) => k !== id),
+                  );
+                }
+              }}
+            />
+          ) : (
+            <p>{lessonError || "Loading lesson…"}</p>
+          )
+        ) : !practice && !road ? (
           <>
             <div className="hero">
               <svg
@@ -549,8 +623,12 @@ function Workspace({
                   </a>
                 </div>
                 <div className="allowance">
-                  <CheckCircle2 size={17} /> Sign in for two free lessons and
-                  two free OA questions per topic.
+                  <CheckCircle2 size={17} />{" "}
+                  {data.fullAccess
+                    ? "Your account has full access."
+                    : user
+                      ? "Two free lessons and two free OA questions per topic."
+                      : "Sign in for two free lessons and two free OA questions per topic."}
                 </div>
               </section>
               <section className="panel map">
@@ -616,7 +694,7 @@ function Workspace({
               {labels.map((name, i) => (
                 <button
                   key={name}
-                  aria-pressed={index === i}
+                  aria-pressed={page !== "#saved" && index === i}
                   onClick={() => selectTopic(i)}
                 >
                   {name}
@@ -632,9 +710,14 @@ function Workspace({
               <select
                 className="mobileTopic"
                 aria-label="Choose topic"
-                value={index}
+                value={page === "#saved" ? "" : index}
                 onChange={(e) => selectTopic(Number(e.target.value))}
               >
+                {page === "#saved" && (
+                  <option value="" disabled>
+                    All topics
+                  </option>
+                )}
                 {labels.map((name, i) => (
                   <option key={name} value={i}>
                     {name}
@@ -650,7 +733,7 @@ function Workspace({
                 >
                   <PanelLeft size={20} />
                 </button>
-                <h2>{labels[index]}</h2>
+                <h2>{page === "#saved" ? "All topics" : labels[index]}</h2>
                 {practice && (
                   <button
                     className="secondary ml-auto"
@@ -692,15 +775,7 @@ function Workspace({
                                 if (!free) return showLocked(true);
                                 if (!user)
                                   return location.assign("/api/auth/google");
-                                if (intro?.key === key) return read(undefined);
-                                try {
-                                  read({
-                                    ...(await api("lessons/" + key)),
-                                    key,
-                                  });
-                                } catch {
-                                  warn(true);
-                                }
+                                location.hash = "lesson-" + l.session;
                               }}
                             >
                               {marks.includes(key) ? (
@@ -715,73 +790,6 @@ function Workspace({
                                 !marks.includes(key) &&
                                 " · Resume"}
                             </button>
-                            {free && intro?.key === key && (
-                              <section className="p-6 bg-slate-50">
-                                <p>{intro.primer}</p>
-                                {intro.links.map((link) => (
-                                  <div
-                                    key={link.key}
-                                    className="flex gap-3 my-2"
-                                  >
-                                    <a
-                                      className="block text-sky-800 underline"
-                                      href={link.url}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                    >
-                                      {link.title} ↗
-                                    </a>
-                                    {user && (
-                                      <label>
-                                        <input
-                                          type="checkbox"
-                                          checked={marks.includes(link.key)}
-                                          onChange={async () => {
-                                            const done = !marks.includes(
-                                              link.key,
-                                            );
-                                            if (
-                                              await activity(
-                                                intro.key,
-                                                link.key,
-                                                done,
-                                              )
-                                            )
-                                              mark((m) =>
-                                                done
-                                                  ? [
-                                                      ...new Set([
-                                                        ...m,
-                                                        link.key,
-                                                      ]),
-                                                    ]
-                                                  : m.filter(
-                                                      (k) => k !== link.key,
-                                                    ),
-                                              );
-                                          }}
-                                        />{" "}
-                                        Done
-                                      </label>
-                                    )}
-                                  </div>
-                                ))}
-                                <p>{intro.practice}</p>
-                                <details>
-                                  <summary>Check your answer</summary>
-                                  <p>{intro.self_check}</p>
-                                </details>
-                                <button
-                                  className="primary mt-5"
-                                  disabled={saving || !loaded}
-                                  onClick={() => toggle(key)}
-                                >
-                                  {marks.includes(key)
-                                    ? "Mark incomplete"
-                                    : "Mark complete"}
-                                </button>
-                              </section>
-                            )}
                           </div>
                         );
                       })}

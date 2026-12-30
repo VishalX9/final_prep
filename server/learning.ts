@@ -135,6 +135,9 @@ export function learning(
           key: resources.key,
           kind: resources.kind,
           title: resources.title,
+          start: sql<number | null>`${resources.content}->'start_seconds'`,
+          end: sql<number | null>`${resources.content}->'stop_seconds'`,
+          source: sql<string | null>`${resources.content}->>'source'`,
           url: sql<string>`${resources.content}->>'url'`,
         })
         .from(lessonResources)

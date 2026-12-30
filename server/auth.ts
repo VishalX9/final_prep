@@ -190,7 +190,7 @@ export function registerAuth(
               });
             });
             res.setCookie("prepp_sid", sid, { ...opts, maxAge: lifetime });
-            return res.redirect("/#practice");
+            return res.redirect("/#dashboard");
           } catch {
             return res.redirect("/?login=failed");
           }

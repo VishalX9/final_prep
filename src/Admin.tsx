@@ -630,7 +630,7 @@ export default function Admin({
             {label}
           </a>
         ))}
-        <a href="/#roadmap" className="ad-back">
+        <a href="/#dashboard" className="ad-back">
           Student view <ArrowUpRight size={16} />
         </a>
       </div>

@@ -24,7 +24,7 @@ export function secure(app: FastifyInstance) {
     if (!config.local && !req.url.startsWith("/api/study/"))
       res.header(
         "Content-Security-Policy",
-        "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+        "default-src 'self'; frame-src https://www.youtube-nocookie.com; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
       );
   });
   app.addHook("onSend", async (req, res, payload) => {

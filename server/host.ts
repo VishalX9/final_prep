@@ -23,7 +23,7 @@ export async function file(
     .send(result.stream);
 }
 export function serve(app: FastifyInstance) {
-  app.get("/dashboard", async (_, res) => res.redirect("/#roadmap"));
+  app.get("/dashboard", async (_, res) => res.redirect("/#dashboard"));
   app.get("/", (req, res) => file(req, res, "dist", "index.html"));
   app.get<{ Params: { name: string } }>("/assets/:name", (req, res) => {
     if (!/^[a-zA-Z0-9_-]+\.(js|css|woff2|svg)$/.test(req.params.name))
