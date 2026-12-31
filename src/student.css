@@ -14,7 +14,6 @@
 .s-head,
 .s-next,
 .s-list a,
-.screen > div,
 .exercise,
 .playlist > div > div {
   display: flex;
@@ -158,9 +157,8 @@ body .student .s-next h2 {
   background: var(--meter);
 }
 .s-next span,
-.screen a,
 .return,
-.playlist button,
+.playlist a,
 .student label {
   display: flex;
   align-items: center;
@@ -168,12 +166,15 @@ body .student .s-next h2 {
   font-size: 14px;
   font-weight: 600;
 }
-.s-next span {
-  color: #18181b;
+.s-next > span {
+  color: var(--on-accent);
   background: var(--accent);
   padding: 12px 18px;
   border-radius: 6px;
   white-space: nowrap;
+}
+.s-next:hover > span {
+  background: var(--hover);
 }
 .s-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -191,7 +192,7 @@ body .student .s-next h2 {
   border-top: 1px solid var(--line);
 }
 .s-list a:hover,
-.playlist .playing,
+.playlist > div:hover,
 .s-stats a:hover {
   background: var(--soft);
 }
@@ -208,7 +209,6 @@ body .student .s-next h2 {
   max-width: 8ch;
 }
 .return,
-.screen a,
 .exercise a,
 .playlist svg {
   color: var(--link);
@@ -221,31 +221,9 @@ body .student .s-next h2 {
   align-items: start;
   gap: 24px;
 }
-.screen iframe {
-  width: 100%;
-  aspect-ratio: 16/9;
-  background: #212529;
-  border: 0;
-}
-.screen > div {
-  padding: 18px 22px;
-  flex-wrap: wrap;
-}
-.screen > div > div {
-  display: grid;
-  gap: 5px;
-  flex: 1;
-  min-width: min(240px, 100%);
-}
-.screen a {
-  white-space: nowrap;
-}
 .notes {
   padding: 28px;
   max-width: 810px;
-}
-.screen + .notes {
-  margin-top: 20px;
 }
 .notes p {
   font-size: 16px;
@@ -289,7 +267,18 @@ body .student .s-next h2 {
   padding: 18px 20px;
   border-top: 1px solid var(--line);
 }
-.playlist button {
+.playlist a strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--link);
+  font-weight: 600;
+}
+.playlist a b {
+  flex: 1 1 180px;
+}
+.playlist a {
+  flex-wrap: wrap;
   text-align: left;
   align-items: start;
   width: 100%;
@@ -316,7 +305,6 @@ body .student .s-next h2 {
     display: contents;
   }
   .playlist,
-  .screen,
   .notes,
   .s-list {
     width: 100%;
@@ -324,9 +312,6 @@ body .student .s-next h2 {
   }
   .notes {
     order: 3;
-  }
-  .screen + .notes {
-    margin: 0;
   }
   .dashboard-summary {
     grid-template-columns: minmax(0, 1fr);
@@ -359,8 +344,7 @@ body .student .s-next h2 {
   }
 
   .s-list a,
-  .notes,
-  .screen > div {
+  .notes {
     padding: 16px;
   }
   .s-list a {

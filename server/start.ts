@@ -1,3 +1,4 @@
+import { scheduleCleanup } from "./session-cleanup.js";
 import { site } from "./config.js";
 import { connect } from "./db/connect.js";
 import { createApp } from "./app.js";
@@ -10,6 +11,7 @@ const { pool, db } = await connect(true, config.stage);
 const app = createApp(db);
 registerAuth(app, db);
 serve(app);
+scheduleCleanup(app, db);
 app.addHook("onClose", async () => pool.end());
 for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => void app.close());

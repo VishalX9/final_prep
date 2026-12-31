@@ -16,11 +16,11 @@ try {
     const remote = providerOrder.parse(
       await g.request("orders/" + order.order_id),
     );
-    assert.equal(remote.amount, 49900);
+    assert.equal(remote.amount, 500);
     assert.equal(remote.currency, "INR");
     assert.equal(remote.id, order.order_id);
-    console.log("Razorpay test order created and retrieved: INR 499");
-    assert.deepEqual(await service.checkout(user.id),order);
+    console.log("Razorpay test order created and retrieved: INR 5");
+    assert.deepEqual(await service.checkout(user.id), order);
     assert.equal((await service.reconcile(user.id)).paid, false);
     console.log("Same order reused. No payments, no pass.");
     throw end;

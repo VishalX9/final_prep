@@ -42,7 +42,7 @@ const el = (s) => d.querySelector(s);
 try {
   w.eval(bundle.outputFiles[0].text);
   await until(() => el(".hero"));
-  assert.equal(d.querySelectorAll(".phase").length, 4);
+  assert.equal(d.querySelectorAll(".tree-node").length, 4);
   assert.ok(!el('a[href="/admin"]'));
   const login = el('nav a[aria-label="Sign in with Google"]');
   assert.equal(login.getAttribute("href"), "/api/auth/google");
@@ -62,7 +62,11 @@ try {
     () => el(".sectionTitle h2").textContent === catalog.topics[1].topic,
   );
   el('[aria-label="Locked solution"]').click();
-  await until(() => el("main [role=status]"));
+  await until(() => el(".pro-page"));
+  assert.ok(el('.pro-plan a[href="/api/auth/google"]'));
+  assert.equal(el(".pro-back").hash, "#practice-1");
+  el(".pro-back").click();
+  await until(() => el(".tools"));
   el(".tools button:nth-child(2)").click();
   await until(() => d.querySelectorAll(".problems .row").length === 2);
   assert.ok(!el('[aria-label="Locked solution"]'));

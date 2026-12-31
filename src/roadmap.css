@@ -1,0 +1,189 @@
+body:has(.study-tree) header {
+  margin: 22px auto 0;
+  width: min(1220px, 94%);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+body:has(.study-tree) nav {
+  width: calc(100% - 46px);
+  height: 72px;
+}
+body:has(.study-tree) .brand {
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -0.055em;
+}
+.hero:has(.study-tree) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding-block: clamp(48px, 8vh, 100px);
+  min-height: min(80vh, 850px);
+  gap: 5%;
+}
+.hero:has(.study-tree) h1 {
+  font-size: clamp(43px, 5vw, 66px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+  margin: 26px 0;
+}
+.hero:has(.study-tree) em {
+  display: block;
+  font-size: 1.41em;
+  font-weight: 800;
+  letter-spacing: -0.069em;
+  margin-top: 6px;
+}
+.hero:has(.study-tree) p {
+  font-size: clamp(16px, 1.4vw, 18px);
+  max-width: 440px;
+}
+.study-tree {
+  width: 100%;
+  max-width: 570px;
+  margin: auto;
+  container-type: inline-size;
+}
+.tree-level {
+  display: flex;
+  justify-content: center;
+}
+.tree-node {
+  color: var(--ink);
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  margin-inline: 1.1%;
+  width: 31.13%;
+  border-radius: 11px;
+  padding: 13px 9px 9px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition:
+    border-color 0.16s,
+    background 0.16s;
+}
+.tree-node b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+  letter-spacing: -0.025em;
+  font-size: clamp(13px, 3.05cqw, 17px);
+  line-height: 1.25;
+  margin-block: auto;
+  overflow-wrap: anywhere;
+}
+.tree-node span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.tree-track {
+  background: var(--line);
+  width: 94%;
+  height: 4px;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+.tree-track i {
+  display: block;
+  background: var(--meter);
+  height: 100%;
+}
+.tree-node.is-next {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.tree-node.is-next span {
+  color: white;
+}
+.tree-node.is-next .tree-track {
+  background: #ffffff50;
+}
+.tree-node.is-next i {
+  background: white;
+}
+.tree-node.is-done {
+  background: var(--done-bg);
+  border-color: var(--done-edge);
+  color: var(--done);
+}
+.tree-node.is-done span {
+  color: inherit;
+}
+.tree-node.is-done i {
+  background: var(--done);
+}
+.tree-node:hover {
+  border-color: var(--link);
+  background: var(--soft);
+  color: var(--link);
+}
+.tree-node.is-next:hover {
+  background: var(--hover);
+  color: white;
+}
+.branch {
+  display: block;
+  width: 100%;
+  height: clamp(27px, 7cqw, 44px);
+  overflow: visible;
+}
+.branch path {
+  stroke: var(--subtle);
+  stroke-width: 1.65;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+@media (max-width: 900px) {
+  .hero:has(.study-tree) {
+    grid-template-columns: 1fr;
+    gap: 44px;
+    padding: 48px 0;
+  }
+  .hero:has(.study-tree) > section:first-child {
+    text-align: center;
+  }
+  .hero:has(.study-tree) :is(.eyebrow, .flex) {
+    justify-content: center;
+  }
+  .hero:has(.study-tree) h1 {
+    font-size: clamp(32px, 9.6vw, 56px);
+    margin: 16px 0;
+  }
+  .hero:has(.study-tree) p {
+    margin: 18px auto 24px;
+  }
+}
+@media (max-width: 660px) {
+  body:has(.study-tree) header {
+    margin-top: 10px;
+  }
+  body:has(.study-tree) nav {
+    width: calc(100% - 24px);
+    height: auto;
+    padding: 12px 0;
+    gap: 12px;
+  }
+  body:has(.study-tree) .brand {
+    font-size: 24px;
+  }
+  .tree-node {
+    padding: 10px 4px 7px;
+  }
+  .tree-node b {
+    font-size: clamp(11px, 3.3cqw, 15px);
+  }
+  .hero:has(.study-tree) .flex a {
+    font-size: 13px;
+    padding: 12px;
+  }
+}

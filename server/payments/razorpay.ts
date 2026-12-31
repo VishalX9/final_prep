@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
-export const price = { amount: 49900, currency: "INR" } as const;
+export const price = { amount: 500, currency: "INR" } as const;
 export const orderId = z.string().regex(/^order_[A-Za-z0-9]{1,64}$/);
 export const paymentId = z.string().regex(/^pay_[A-Za-z0-9]{1,64}$/);
 export const providerOrder = z.object({

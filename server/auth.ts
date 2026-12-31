@@ -73,6 +73,7 @@ export function registerAuth(
   app: FastifyInstance,
   db: NodePgDatabase,
   provider = googleProvider(),
+  testAmount?: number,
 ) {
   app.register(
     async (routes) => {
@@ -202,7 +203,14 @@ export function registerAuth(
         const user = await sessionUser(db, sid);
         if (!user) res.clearCookie("prepp_sid", opts);
         return {
-          user: user ? { id: user.id, name: user.name, role: user.role } : null,
+          user: user
+            ? {
+                id: user.id,
+                name: user.name,
+                role: user.role,
+                ...(local && testAmount ? { testAmount } : {}),
+              }
+            : null,
         };
       });
       routes.post("/logout", async (req, res) => {

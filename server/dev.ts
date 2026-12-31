@@ -1,6 +1,7 @@
+import { scheduleCleanup } from "./session-cleanup.js";
 import { site } from "./config.js";
 import { registerPayments } from "./payments/routes.js";
-import { sandbox } from "./payments/razorpay.js";
+import { sandbox, price } from "./payments/razorpay.js";
 import { readFileSync } from "node:fs";
 import { registerAuth } from "./auth.js";
 import { connect } from "./db/connect.js";
@@ -20,9 +21,13 @@ const api = createApp(
   },
   true,
 );
-registerAuth(api, db);
-if (process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_SECRET)
-  registerPayments(api, db, sandbox());
+const gateway =
+  process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_SECRET
+    ? sandbox()
+    : undefined;
+registerAuth(api, db, undefined, gateway ? price.amount : undefined);
+if (gateway) registerPayments(api, db, gateway);
+scheduleCleanup(api, db);
 api.addHook("onClose", async () => {
   await pool.end();
 });

@@ -33,150 +33,8 @@ const watchLabel=x=>beforePractice(x).some(v=>v.display==='Full video')?beforePr
 const resumeAt=x=>x.phase===4?'':beforePractice(x).some(c=>p.steps[c.key])&&beforePractice(x).some(c=>!c.optional&&!p.steps[c.key])?'/watch':x.external_practice.some(c=>p.steps[c.key])||p.draft['lesson-'+x.session]||beforePractice(x).some(c=>p.steps[c.key])?'/practice':''
 function studyClip(c){
  const label=esc(c.focus),key=esc(c.key),seen=!!p.steps[c.key]
- return '<div data-stop="'+(c.stop_seconds||'')+'" class="sourceRow clipRow '+(seen?'viewed':'')+'"><div class="clipInfo"><b>'+label+'</b><small>'+esc(c.source)+' · '+esc(c.display)+'</small></div><div class="clipActions"><button class="playClip" aria-expanded="false" aria-label="Play here · '+label+'" onclick="openClip(this)">'+icon('circle-play')+'Play here</button><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Open on YouTube · '+label+'">YouTube '+icon('external-link')+'</a><label><input type=checkbox aria-label="Mark '+label+' reviewed" data-key="'+key+'" onchange="tick(this)" '+(seen?'checked':'')+'>Watched</label></div></div>'
+ return '<div data-stop="'+(c.stop_seconds||'')+'" class="sourceRow clipRow '+(seen?'viewed':'')+'"><div class="clipInfo"><b>'+label+'</b><small>'+esc(c.source)+' · '+esc(c.display)+'</small></div><div class="clipActions"><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Open on YouTube · '+label+'">Watch on YouTube '+icon('external-link')+'</a><label><input type=checkbox aria-label="Mark '+label+' reviewed" data-key="'+key+'" onchange="tick(this)" '+(seen?'checked':'')+'>Watched</label></div></div>'
 }
-let ytLoad,stopStream
-function ytReady(){
- if(window.YT?.Player)return Promise.resolve(window.YT)
- if(!ytLoad)ytLoad=new Promise((resolve,reject)=>{
-  const script=document.createElement('script')
-  script.src='https://www.youtube.com/iframe_api'
-  script.onerror=()=>{ytLoad=null;script.remove();reject(Error('Could not load YouTube'))}
-  window.onYouTubeIframeAPIReady=()=>resolve(window.YT)
-  document.head.append(script)
- })
- return ytLoad
-}
-function monitorClip(frame,start){
- const row=frame.parentElement
- const box=document.createElement('div')
- box.className='streamInfo'
- const msg=document.createElement('span')
- msg.setAttribute('role','status')
- msg.textContent='Connecting to YouTube…'
- const replay=document.createElement('button')
- replay.className='outline'
- replay.textContent='Retry from start'
- replay.onclick=()=>{const button=row.querySelector('.playClip');closeClip();openClip(button)}
- box.append(msg,replay)
- const audit=document.body.dataset.audit
- const report=document.createElement('output')
- if(audit)box.append(report)
- row.append(box)
- let player,stopped=false,first=null,last=null,timer,playing=false,problem='',state='Connecting'
- const expected=new URL(frame.src).pathname.split('/').pop()
- function update(){
-  if(stopped)return
-  if(!frame.isConnected){dispose();return}
-  if(player?.getCurrentTime&&player.getPlayerState()===1){
-   const t=player.getCurrentTime()
-   if(Number.isFinite(t)){
-    const resource=row.querySelector('[data-key]')?.dataset.key
-    if(resource && route==='lesson' && Math.floor(t/15)!==row.lastSaved){
-     row.lastSaved=Math.floor(t/15)
-     const seconds=Math.floor(t)
-     p.started['video-'+resource]=seconds
-     save(true)
-     fetch('/api/me/activity',{method:'POST',headers:{'Content-Type':'application/json','X-Prepp-User':profileId},body:JSON.stringify({lesson:'session-'+id,resource,seconds})}).catch(()=>{})
-    }
-    first??=t
-    last=t
-    if(!playing&&last-first>=2){
-     playing=true
-     msg.textContent=Math.abs(first-start)>2?'Playback started away from the requested point. Retry to return to the chapter.':'Playing from the selected chapter.'
-    }
-   }
-  }
-  if(audit)report.textContent=JSON.stringify({guest:audit,video:expected,start,first,last,state,problem})
- }
- function issue(message){problem=message;msg.textContent=message;update()}
- const deadline=setTimeout(()=>{
-  if(!playing&&!problem&&state!=='Paused')issue('Video has not started. Press play in the player, retry, or open YouTube above at the same timestamp.')
- },15000)
- function dispose(){
-  if(stopped)return
-  stopped=true;clearTimeout(deadline);clearInterval(timer);box.remove()
-  if(player?.destroy)player.destroy()
- }
- stopStream=dispose
- timer=setInterval(update,250)
- ytReady().then(YT=>{
-  if(!frame.isConnected||stopped)return
-  player=new YT.Player(frame,{events:{
-   onReady:e=>{if(stopped)return;state='Ready';if(audit)e.target.mute();update()},
-   onStateChange:e=>{
-    if(stopped)return
-    state=({'-1':'Waiting',0:'Ended',1:'Playing',2:'Paused',3:'Buffering',5:'Ready'})[e.data]||'Waiting'
-    if(e.data===1){problem='';msg.textContent='Playing';update()}
-    else if(!problem)msg.textContent=state==='Waiting'?'Press play in the YouTube player.':state
-   },
-   onAutoplayBlocked:()=>issue('Automatic playback was blocked. Press play inside the video.'),
-   onError:e=>{
-    const reason=({2:'Invalid video ID',5:'Browser playback error',100:'Video removed or private',101:'Embedding disabled',150:'Embedding disabled',153:'YouTube could not identify this page'})[e.data]||'Playback error'
-    issue(reason+' ('+e.data+'). Open YouTube above or retry.')
-   }
-  }})
- }).catch(()=>{if(!stopped)issue('Player controls unavailable. Press play inside the video or open YouTube above.')})
- update()
-}
-
-function closeClip(){
- const frame=document.querySelector('.clipFrame')
- if(!frame)return
- const button=frame.parentElement.querySelector('.playClip')
- button.setAttribute('aria-expanded','false')
- button.innerHTML=icon('circle-play')+'Play here'
- button.setAttribute('aria-label','Play here · '+frame.title)
- stopStream?.();stopStream=null;frame.remove()
-}
-function openClip(button){
- const row=button.closest('.clipRow'),wasOpen=!!row.querySelector('iframe')
- closeClip()
- if(!wasOpen){
-  document.querySelector('.arrayDemo video')?.pause()
-  const link=new URL(row.querySelector('a').href)
-  const frame=document.createElement('iframe')
-  frame.className='clipFrame'
-  frame.title=row.querySelector('b').textContent
-  const u=new URL('https://www.youtube.com/embed/'+link.searchParams.get('v'))
-  u.searchParams.set('start',parseInt(link.searchParams.get('t'),10)||0)
-  const key=row.querySelector('[data-key]')?.dataset.key
-  const resume=p.started['video-'+key]
-  if(key && Number.isFinite(resume) && !p.steps[key] && resume>Number(u.searchParams.get('start')) && (!row.dataset.stop || resume+5<Number(row.dataset.stop)))u.searchParams.set('start',resume)
-  if(row.dataset.stop)u.searchParams.set('end',row.dataset.stop)
-  u.searchParams.set('enablejsapi','1')
-  u.searchParams.set('origin',location.origin)
-  if(document.body.dataset.audit)u.searchParams.set('mute','1')
-  u.searchParams.set('playsinline','1')
-  u.searchParams.set('autoplay','1')
-  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
-  frame.allowFullscreen=true
-  frame.referrerPolicy='strict-origin-when-cross-origin'
-  frame.src=u.href
-  row.append(frame)
-  monitorClip(frame,Number(u.searchParams.get("start")))
-  button.setAttribute('aria-expanded','true')
-  button.setAttribute('aria-label','Close player · '+frame.title)
-  button.innerHTML=icon('x')+'Close player'
-  row.scrollIntoView({block:'nearest'})
- }
- icons()
-}
-const demoLabels=['Indexing','Largest value','Sorted order']
-function arrayMovie(n){
- return '<video controls playsinline preload="auto" onplay="closeClip();icons()" aria-label="Prepp walkthrough · '+demoLabels[n-1]+'"><source src="scan-'+n+'.mp4" type="video/mp4"><source src="scan-'+n+'.webm" type="video/webm"></video>'
-}
-function arrayDemo(){
- return '<section class="card part arrayDemo"><div class="between wrap"><h2>Arrays in 3 short videos</h2><span class="counter">Prepp · 24s each</span></div><small>Silent walkthroughs. Select a topic, then press play. The full YouTube lessons follow below.</small><div class="demoTabs">'+demoLabels.map((t,i)=>'<button aria-pressed="'+(i===0)+'" onclick="selectDemo('+(i+1)+')">'+(i+1)+' · '+t+'</button>').join('')+'</div><div class="demoScreen">'+arrayMovie(1)+'</div></section>'
-}
-function selectDemo(n){
- closeClip()
- document.querySelectorAll('.demoTabs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===n)))
- const screen=document.querySelector('.demoScreen')
- screen.innerHTML=arrayMovie(n)
- screen.querySelector('video').play().catch(()=>{})
-}
-
 function lessonReturn(){return /^lesson\/\d+/.test(from)?'lesson/'+from.split('/')[1]+'/practice':''}
 function taskBack(){if(from==='oa')return back('oa','OA Prep');return lessonReturn()?back(lessonReturn(),'Back to lesson'):back(from||'bank/'+k,from==='syllabus'?'Syllabus':from==='saved'?'Saved items':from==='retry'?'Retry mistakes':names[k])}
 function next(){
@@ -299,8 +157,7 @@ function lesson(){
  const x=bySession(id),n=x.session,v=beforePractice(x),ok=reviewed(x)
  if(!p.started['path-'+n]){p.started['path-'+n]=true;save(true)}
  let out=back('course/'+x.phase,'Roadmap')+'<div class=overline>Lesson '+position(x)+' / '+track.length+' · '+esc(x.subphase_name)+'</div><h1>'+esc(x.title)+'</h1><p class=muted>'+esc(x.primer)+'</p>'
- if(n===49)out+=arrayDemo()
- if(n===20)out+=link('lesson/49','Start with array basics · 3 short videos and 2 worked examples '+icon('arrow-right'),'outline')
+ if(n===20)out+=link('lesson/49','Start with array basics · 2 worked examples '+icon('arrow-right'),'outline')
  if(n===30)out+=oaRow()
  if(x.phase===4)out+=careerLesson(x)
  else if(!v.length)out+='<p class=tip>'+esc(x.skip)+'</p>'
@@ -351,7 +208,6 @@ function loadPracticeResource(file){
  document.head.append(script)
 }
 function render(){
- closeClip()
  clearInterval(clock);clearInterval(caseClock);worker?.terminate();worker=null;chosen=null
  
  if(p.exam&&p.exam.end<=now()){submitTest();return}
@@ -403,7 +259,6 @@ function render(){
  prev=cur;icons();window.scrollTo(0,0)
  if(route==='lesson'&&courseIndex&&['watch','practice','review'].includes(courseIndex)){
    let target=document.getElementById(courseIndex)
-   if(courseIndex==='watch'&&id==='49'&&!target?.querySelector('.viewed'))target=document.querySelector('.arrayDemo')||target
    if(courseIndex==='watch'&&target?.querySelector('.viewed'))target=target.querySelector('.sourceRow:not(.viewed)')||target
    target?.scrollIntoView({block:'start'})
  }

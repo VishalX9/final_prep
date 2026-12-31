@@ -1,3 +1,5 @@
+import { pruneSessions } from "../server/session-cleanup.js";
+import { eq } from "drizzle-orm";
 import { randomUUID, createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { connect } from "../server/db/connect.js";
@@ -26,6 +28,20 @@ try {
         user_id,
         expires_at: new Date(Date.now() + 600000),
       })),
+    );
+    const expired = randomUUID();
+    await tx
+      .insert(sessions)
+      .values({
+        digest: expired,
+        user_id: student.id,
+        expires_at: new Date(0),
+      });
+    await pruneSessions(tx);
+    assert.equal(
+      (await tx.select().from(sessions).where(eq(sessions.digest, expired)))
+        .length,
+      0,
     );
     const app = createApp(tx);
     registerAuth(app, tx);

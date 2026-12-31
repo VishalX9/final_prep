@@ -1,0 +1,174 @@
+.pro-page {
+  max-width: 1030px;
+  margin: 30px auto 80px;
+}
+.pro-back,
+.pro-copy small,
+.pro-label,
+.pro-plan .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.pro-back {
+  font-size: 14px;
+  color: var(--muted);
+}
+.pro-back:hover,
+.pro-actions button:hover {
+  text-decoration: underline;
+}
+.pro-layout {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  gap: clamp(30px, 6vw, 96px);
+  margin-top: clamp(28px, 6vw, 80px);
+}
+.pro-copy small,
+.pro-lock,
+.pro-copy li svg,
+.pro-pick > svg,
+.pro-label svg {
+  color: var(--link);
+}
+.pro-lock {
+  display: inline;
+  vertical-align: middle;
+  margin-left: 5px;
+}
+.pro-copy h1 {
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1.08;
+  margin: 18px 0 26px;
+  letter-spacing: -0.04em;
+}
+.pro-copy em {
+  font-style: normal;
+  color: var(--link);
+}
+.pro-pick,
+.pro-copy li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.pro-pick {
+  background: var(--soft);
+  align-items: center;
+  border-radius: 6px;
+  padding: 14px 18px;
+}
+.pro-pick strong,
+.pro-copy li span {
+  display: block;
+}
+.pro-pick small {
+  font-size: 11px;
+}
+.pro-copy li {
+  margin-top: 24px;
+}
+.pro-copy svg {
+  flex: none;
+}
+.pro-copy li svg {
+  margin-top: 3px;
+  width: 21px;
+}
+.pro-copy li span,
+.pro-page p,
+.pro-price span,
+.pro-test {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.pro-plan {
+  padding: clamp(22px, 3vw, 36px);
+  border-top: 4px solid var(--accent);
+}
+.pro-label {
+  display: flex;
+  font-size: 22px;
+  font-weight: 600;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.pro-price {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 58px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.25;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.pro-price span {
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.pro-plan p {
+  margin: 14px 0 24px;
+}
+.pro-plan h2 {
+  margin: 24px 0;
+}
+.pro-plan .primary {
+  width: 100%;
+  justify-content: center;
+  padding: 14px 10px;
+}
+.pro-test {
+  text-align: center;
+  font-size: 13px;
+  margin: 12px 0 20px;
+}
+.pro-plan details,
+.pro-actions,
+.pro-plan [role="status"] {
+  font-size: 14px;
+}
+.pro-plan details {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.pro-plan summary {
+  cursor: pointer;
+}
+.pro-actions {
+  display: flex;
+  gap: 18px;
+  color: var(--link);
+  margin-top: 14px;
+}
+.pro-plan [role="status"]:not(:empty) {
+  margin-top: 14px;
+  padding: 12px;
+  background: var(--surface-muted);
+}
+@media (max-width: 760px) {
+  .pro-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    align-items: stretch;
+  }
+  .pro-copy {
+    display: contents;
+  }
+  .pro-copy h1 {
+    margin: 0;
+  }
+  .pro-copy ul {
+    order: 1;
+  }
+  .pro-copy li:first-child {
+    margin-top: 0;
+  }
+  .pro-page {
+    margin-top: 18px;
+  }
+}

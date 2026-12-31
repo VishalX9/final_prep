@@ -20,7 +20,15 @@ import {
   X,
 } from "lucide-react";
 import "./style.css";
-import { Dashboard, NotesPage, LessonView, type Content } from "./Student";
+import { Roadmap } from "./Roadmap";
+import {
+  proLink,
+  Dashboard,
+  NotesPage,
+  LessonView,
+  type Content,
+} from "./Student";
+import { TestCheckout } from "./TestCheckout";
 import { persist, flush } from "./progress";
 type Question = {
   id: string;
@@ -281,7 +289,7 @@ function Problem({
     </section>
   );
 }
-type Account = { id: string; name: string; role: string };
+type Account = { id: string; name: string; role: string; testAmount?: number };
 const adminPage = ["/api/admin-view", "/admin", "/admin/"].includes(
   location.pathname,
 );
@@ -320,7 +328,10 @@ function GoogleLogin() {
 function App() {
   const [dark, theme] = useState(() => {
     try {
-      return localStorage.getItem("prepp-theme") === "dark";
+      const saved = localStorage.getItem("prepp-theme");
+      return saved
+        ? saved === "dark"
+        : !!window.matchMedia?.("(prefers-color-scheme: dark)").matches;
     } catch {
       return false;
     }
@@ -347,6 +358,13 @@ function App() {
   useEffect(() => {
     api("auth/session")
       .then((r) => {
+        if (r.user && location.hash === "#dashboard") {
+          try {
+            const last = sessionStorage.getItem("prepp-pro-return");
+            sessionStorage.removeItem("prepp-pro-return");
+            if (last?.startsWith("#pro?")) location.replace(last);
+          } catch {}
+        }
         previewMode(!!r.preview);
         setUser(r.user);
       })
@@ -560,7 +578,7 @@ function Workspace({
     }
   }
 
-  const [locked, showLocked] = useState(false);
+  const pendingQuestion = React.useRef<Question | undefined>(undefined);
 
   const [data, set] = useState<Catalog>(),
     [error, fail] = useState(false);
@@ -583,20 +601,31 @@ function Workspace({
       localStorage.setItem(storageKey, JSON.stringify(marks));
     } catch {}
   }, [marks]);
+  const pro =
+    page === "#test-checkout" || page === "#pro" || page.startsWith("#pro?");
+  const testingPayment = pro && !!user?.testAmount;
   useEffect(() => {
+    let active = true;
     api("catalog")
       .then((r) => {
+        if (!active) return;
         set(r);
         resumeAt(r.resume);
       })
-      .catch(() => fail(true));
+      .catch(() => active && fail(true));
+    return () => {
+      active = false;
+    };
+  }, [testingPayment]);
+  useEffect(() => {
     window.onhashchange = () => {
       read(undefined);
       go(location.hash);
       pick(
         Number(location.hash.match(/^#(?:phase|practice-)([0-9]+)$/)?.[1] ?? 0),
       );
-      open(undefined);
+      open(pendingQuestion.current);
+      pendingQuestion.current = undefined;
       window.scrollTo(0, 0);
     };
   }, []);
@@ -606,7 +635,6 @@ function Workspace({
   useEffect(() => {
     search("");
     filterBy(page === "#saved" ? "Saved" : "All");
-    showLocked(false);
   }, [index, page]);
   const lessonId = page.match(/^#lesson-(\d+)$/)?.[1];
   const lesson = data?.lessons.find((l) => String(l.session) === lessonId);
@@ -679,30 +707,30 @@ function Workspace({
     <>
       <main>
         {data.fullAccess && (road || practice) && (
-          <div className="mt-4 text-sm accent-text">
-            Full access ·{" "}
-            <a className="underline" href="/api/study/index.html">
-              Open interactive lessons, SQL practice and mock tests
-            </a>
-          </div>
+          <div className="mt-4 text-sm accent-text"></div>
         )}
         {syncError && (
           <p role="alert">Couldn’t sync progress. Reload to reconnect.</p>
         )}
-        {locked && (
-          <div role="status" className="panel p-4 mt-4 flex gap-4 flex-wrap">
-            This item requires a paid pass.{" "}
-            {user || preview ? (
-              "Checkout is not available yet."
-            ) : (
-              <GoogleLogin />
-            )}
-            <button className="ml-auto" onClick={() => showLocked(false)}>
-              Dismiss
-            </button>
-          </div>
-        )}
-        {(page === "#dashboard" || page === "#notes" || lessonId) && !user ? (
+        {pro || (lesson && !lesson.free && !data.fullAccess) ? (
+          <TestCheckout
+            key={page}
+            data={data}
+            userId={user?.id}
+            amount={user?.testAmount}
+            page={pro ? page : "#pro?kind=lesson&id=" + lessonId}
+            refresh={async () => {
+              const updated = await api("catalog");
+              set(updated);
+              if (!updated.fullAccess) throw Error();
+            }}
+            onQuestion={(q, i) => {
+              pendingQuestion.current = q;
+              location.hash = "practice-" + i;
+            }}
+          />
+        ) : (page === "#dashboard" || page === "#notes" || lessonId) &&
+          !user ? (
           <div className="login-prompt">
             Sign in to continue <GoogleLogin />
           </div>
@@ -758,13 +786,14 @@ function Workspace({
                   <GraduationCap size={18} /> Campus placement prep
                 </small>
                 <h1>
-                  Your placement
+                  Get ready for
                   <br />
-                  prep, <em>step by step.</em>
+                  <em>placements.</em>
                 </h1>
                 <p>
-                  Follow a guided roadmap from SQL to interviews. Practise
-                  aptitude questions by topic and pick up where you left off.
+                  Follow a path from your first SQL query to the final
+                  interview. Pick a topic to start or continue where you left
+                  off.
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <a className="primary" href="#roadmap">
@@ -774,64 +803,8 @@ function Workspace({
                     Try OA practice
                   </a>
                 </div>
-                <div className="allowance">
-                  <CheckCircle2 size={17} />{" "}
-                  {data.fullAccess
-                    ? "Your account has full access."
-                    : user
-                      ? "Two free lessons and two free OA questions per topic."
-                      : "Sign in for two free lessons and two free OA questions per topic."}
-                </div>
               </section>
-              <section className="panel map">
-                <div className="flex items-center justify-between mb-5">
-                  <h2>Placement roadmap</h2>
-                  <span>{percent}% complete</span>
-                </div>
-                <progress
-                  className="map-meter"
-                  max={data.lessons.length}
-                  value={done}
-                  aria-label="Overall completion"
-                />
-                {phases.map((name, i) => {
-                  const group = data.lessons.filter((l) => l.phase === i + 1);
-                  const complete = group.every((l) =>
-                    marks.includes("session-" + l.session),
-                  );
-                  const current =
-                    data.lessons.find(
-                      (l) => !marks.includes("session-" + l.session),
-                    )?.phase ===
-                    i + 1;
-                  return (
-                    <a
-                      className={
-                        "phase" +
-                        (complete ? " finished" : current ? " current" : "")
-                      }
-                      key={name}
-                      href={"#phase" + i}
-                      onClick={() => pick(i)}
-                    >
-                      <i>
-                        {complete ? (
-                          <CheckCircle2 size={18} />
-                        ) : (
-                          String(i + 1).padStart(2, "0")
-                        )}
-                      </i>
-                      <div>
-                        <b>{name}</b>
-                        <div className="text-sm text-slate-500">
-                          {group.length} lessons
-                        </div>
-                      </div>
-                      <ChevronRight size={18} className="ml-auto" />
-                    </a>
-                  );
-                })}
-              </section>
+              <Roadmap lessons={data.lessons} marks={marks} signedIn={!!user} />
             </div>
             <section className="benefits">
               <div>
@@ -848,8 +821,8 @@ function Workspace({
                 <span>Across {topics.length} aptitude topics</span>
               </div>
               <div>
-                <b>Full access</b>
-                <span>All lessons, solutions and timed tests</span>
+                <b>Mock assessments</b>
+                <span>Timed tests with solutions</span>
               </div>
             </section>
           </>
@@ -906,7 +879,7 @@ function Workspace({
                     onClick={() =>
                       data.fullAccess
                         ? location.assign("/api/study/index.html#mocks")
-                        : showLocked(true)
+                        : location.assign(proLink("tests"))
                     }
                   >
                     <Timer size={16} />
@@ -938,7 +911,10 @@ function Workspace({
                               className="row w-full text-left"
                               disabled={preview}
                               onClick={async () => {
-                                if (!free) return showLocked(true);
+                                if (!free)
+                                  return location.assign(
+                                    proLink("lesson", String(l.session)),
+                                  );
                                 if (!user)
                                   return location.assign("/api/auth/google");
                                 location.hash = "lesson-" + l.session;
@@ -979,10 +955,7 @@ function Workspace({
                   <div className="summary">
                     {count} / {items.length} solved ·{" "}
                     {items.filter((q) => marks.includes("save" + q.id)).length}{" "}
-                    saved ·{" "}
-                    {data.fullAccess
-                      ? "Full access"
-                      : items.filter((q) => q.free).length + " free"}
+                    saved
                   </div>
                   <progress
                     aria-label="Topic completion"
@@ -1076,10 +1049,17 @@ function Workspace({
                                 ? user || preview
                                   ? open(q)
                                   : location.assign("/api/auth/google")
-                                : showLocked(true)
+                                : location.assign(proLink("question", q.id))
                             }
                           >
-                            {q.title}
+                            {q.title}{" "}
+                            {!q.free && !data.fullAccess && (
+                              <LockKeyhole
+                                className="pro-lock"
+                                aria-hidden="true"
+                                size={14}
+                              />
+                            )}
                           </button>
                           <span
                             className={
@@ -1105,7 +1085,9 @@ function Workspace({
                           ) : (
                             <button
                               aria-label="Locked solution"
-                              onClick={() => showLocked(true)}
+                              onClick={() =>
+                                location.assign(proLink("question", q.id))
+                              }
                             >
                               <LockKeyhole size={17} />
                             </button>

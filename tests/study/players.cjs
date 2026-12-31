@@ -8,26 +8,19 @@ const assert=require('node:assert/strict')
 open()
 w.lucide.createIcons=()=>{}
 const show=h=>{w.history.replaceState({},'','#'+h);w.render()}
-w.HTMLMediaElement.prototype.pause=()=>{}
-w.HTMLMediaElement.prototype.play=()=>Promise.resolve()
 let count=0
 w.applyField("steps_undefined","true");show("lesson/31");assert(el("#watch input").checked);assert.equal(el("#watch input").dataset.key,"watch-31-0")
 for(let n=1;n<=49;n++){
  show('lesson/'+n)
- if(n===49)for(const b of els('.demoTabs button')){
-  b.click();assert.equal(els('video source').length,2)
-  assert.equal(b.getAttribute('aria-pressed'),'true')
- }
- for(const button of els('.playClip')){
-  const row=button.closest('.clipRow'),url=new URL(row.querySelector('a').href)
-  button.click()
-  const frame=row.querySelector('iframe')
-  assert(frame,n+' '+url);assert.equal(els('iframe').length,1)
-  let u=new URL(frame.src)
-  assert.equal(u.pathname,'/embed/'+url.searchParams.get('v'))
-  assert.equal(u.searchParams.get('start')+'s',url.searchParams.get('t'))
+ assert(!el('iframe, video, .playClip'))
+ for(const row of els('.clipRow')){
+  const link=row.querySelector('a'), url=new URL(link.href)
+  assert.equal(url.origin+url.pathname,'https://www.youtube.com/watch')
+  assert.match(url.searchParams.get('v'),/^[a-zA-Z0-9_-]{11}$/)
+  assert.match(url.searchParams.get('t'),/^[0-9]+s$/)
+  assert.equal(link.target,'_blank')
+  assert(link.relList.contains('noopener'))
   count++
  }
- if(el('iframe')){el('[aria-expanded=true].playClip').click();assert(!el('iframe'))}
 }
-assert.equal(count,93);assert.deepEqual(errors,[]);w.close();log('PASS 93 player controls, destinations, start times and close buttons')
+assert.equal(count,93);assert.deepEqual(errors,[]);w.close();log('PASS 93 timestamped external YouTube links')

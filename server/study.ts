@@ -11,21 +11,34 @@ const assets = new Set(
   ),
 );
 // The standalone study document does not inherit the app stylesheet.
-const studyFonts = new Map<string, string>();
-const faces = [400, 500, 600].map((weight) => {
-  const name = `ibm-plex-sans-latin-${weight}-normal.woff2`;
-  studyFonts.set(name, "node_modules/@fontsource/ibm-plex-sans/files");
-  return `@font-face{font-family:"IBM Plex Sans";font-weight:${weight};font-display:swap;src:url("${name}")}`;
-});
+const fontFile = "dm-sans-latin-wght-normal.woff2";
 const html = readFileSync(root + "/index.html", "utf8").replace(
   "<body ",
   `<style>
-    ${faces.join("\n")}
+    @font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url("${fontFile}")}
     body, body * {
-      font-family:"IBM Plex Sans",sans-serif !important;
+      font-family:"DM Sans",sans-serif !important;
       font-variant-numeric:tabular-nums !important;
     }
     body h1, body h2, body .brand {font-weight:600}
+    html:root[data-theme=dark] {
+      --panel:#211e21;--ink:#faf7f9;--soft:#c8bec5;--edge:#3c353b;--shade:#2b262a;--accent:#f198bc;
+      background:#171517;
+    }
+    html[data-theme=dark] body {--r:#f198bc;background:#171517!important}
+    html[data-theme=dark] .pie {background:conic-gradient(#ed87ae var(--fill),#3c353b 0)}
+    html[data-theme] :focus-visible {outline-color:var(--r)}
+    html[data-theme=light] body {
+      --r:#a3346a;
+      --l:#e5e5e5;
+      background:#fff;
+      color:#2b2330;
+    }
+    html[data-theme=light] body :is(.primary,.current) {
+      background:#a3346a;
+      color:#fff;
+    }
+    html[data-theme=light] body :is(.primary,.current) :is(span,svg,small,b) {color:inherit}
   </style><body `,
 );
 export function study(app: FastifyInstance, access: Access, db: DB) {
@@ -40,7 +53,7 @@ export function study(app: FastifyInstance, access: Access, db: DB) {
         return res
           .header(
             "Content-Security-Policy",
-            "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.youtube.com https://s.ytimg.com; frame-src https://www.youtube.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+            "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; frame-src 'none'; media-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
           )
           .type("text/html")
           .send(
@@ -50,8 +63,13 @@ export function study(app: FastifyInstance, access: Access, db: DB) {
             ),
           );
       }
-      const fontRoot = studyFonts.get(name);
-      if (fontRoot) return file(req, res, fontRoot, name);
+      if (name === fontFile)
+        return file(
+          req,
+          res,
+          "node_modules/@fontsource-variable/dm-sans/files",
+          name,
+        );
       if (name === "stairs.svg") return file(req, res, root, name);
       if (!assets.has(name)) return res.code(404).send();
       const script = await studyScript(db, name);

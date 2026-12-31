@@ -31,6 +31,9 @@ export type Content = {
   self_check: string;
   links: Resource[];
 };
+export function proLink(kind: "lesson" | "question" | "tests", id = "") {
+  return "#pro?" + new URLSearchParams({ kind, id, from: location.hash });
+}
 const key = (l: Lesson) => "session-" + l.session;
 const href = (l: Lesson) => "#lesson-" + l.session;
 function CompletionRing({ count, total }: { count: number; total: number }) {
@@ -94,7 +97,6 @@ export function Dashboard({
     <div className="student">
       <div className="s-head">
         <h1>Welcome back, {name.trim().split(/\s+/)[0] || "there"}</h1>
-        <strong>{data.fullAccess ? "Full access" : "Free plan"}</strong>
       </div>
       <div className="dashboard-summary">
         {next && (
@@ -188,24 +190,18 @@ export function Dashboard({
                 items,
                 finished: items.filter((q) => marks.includes(q.id)).length,
               }));
-          const all = road ? lessons : qs,
-            free = all.filter((x) => x.free).length;
           return (
             <section className="panel s-list" key={String(road)}>
               <h2>{road ? "Learning roadmap" : "OA practice"}</h2>
               <div className="s-access">
-                {free} free · {all.length - free} premium{" "}
-                {data.fullAccess ? "unlocked" : "locked"}
+                {rows.length} topics ·{" "}
+                {road ? lessons.length + " lessons" : qs.length + " problems"}
               </div>
               {rows.map((r) => {
-                const f = r.items.filter((x) => x.free).length;
                 return (
                   <a key={r.topic} href={r.url}>
                     <div>
                       <b>{r.topic}</b>
-                      <span>
-                        {f} free · {r.items.length - f} premium
-                      </span>
                     </div>
                     <span>
                       {r.finished}/{r.items.length}{" "}
@@ -258,12 +254,6 @@ export function clip(r: Resource) {
   return {
     ...r,
     time: clock(start) + (end > start ? " – " + clock(end) : " onward"),
-    embed:
-      "https://www.youtube-nocookie.com/embed/" +
-      id +
-      "?playsinline=1&start=" +
-      start +
-      (end > start ? "&end=" + end : ""),
     watch: "https://www.youtube.com/watch?v=" + id + "&t=" + start + "s",
   };
 }
@@ -293,9 +283,7 @@ export function LessonView({
   const links = content.links.filter(
     (l) => !videos.some((v) => v.key === l.key),
   );
-  const [current, choose] = useState(0);
   const [pending, wait] = useState(false);
-  const video = videos[current];
   const check = (id: string) => (
     <label>
       <input
@@ -373,10 +361,14 @@ export function LessonView({
                       {l.title}
                     </a>
                   ) : (
-                    <div key={key(l)} className="restricted">
+                    <a
+                      key={key(l)}
+                      href={proLink("lesson", String(l.session))}
+                      className="restricted"
+                    >
                       <LockKeyhole size={14} />
                       {l.title}
-                    </div>
+                    </a>
                   ),
                 )}
             </details>
@@ -385,36 +377,25 @@ export function LessonView({
         <div className="lesson-body">
           <div className="s-head">
             <h1>{lesson.title}</h1>
-            <strong>
-              {lesson.topic} · {lesson.free ? "Free" : "Premium"}
-            </strong>
+            <strong>{lesson.topic}</strong>
           </div>
           <div className="lesson-stack">
-            {video && (
-              <section className="panel screen">
-                <iframe
-                  key={video.key}
-                  src={video.embed}
-                  title={video.title}
-                  allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-                <div>
-                  <div>
-                    <b>{video.title}</b>
-                    <span>
-                      {video.source} · {video.time}
-                    </span>
+            {videos.length > 0 && (
+              <section className="panel playlist">
+                <h2>Lesson videos</h2>
+                {videos.map((v) => (
+                  <div key={v.key}>
+                    <a href={v.watch} target="_blank" rel="noopener noreferrer">
+                      {marks.includes(v.key) ? <CheckCircle2 size={19} /> : <PlayCircle size={19} />}
+                      <b>{v.title}</b>
+                      <strong>Watch on YouTube <ExternalLink size={15} /></strong>
+                    </a>
+                    <div>
+                      <span>{v.source} · {v.time}</span>
+                      {check(v.key)}
+                    </div>
                   </div>
-                  <a
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    href={video.watch}
-                  >
-                    Watch on YouTube <ExternalLink size={15} />
-                  </a>
-                </div>
+                ))}
               </section>
             )}
             <div className="panel lesson-actions">
@@ -435,7 +416,7 @@ export function LessonView({
                   <a title={after.title} href={href(after)}>
                     {list[pos + 1] === after
                       ? "Next lesson"
-                      : "Next free lesson"}
+                      : "Next available lesson"}
                     <ArrowRight size={16} />
                   </a>
                 ) : (
@@ -445,31 +426,6 @@ export function LessonView({
                 )}
               </div>
             </div>
-            {video && (
-              <section className="panel playlist">
-                <h2>Lesson videos</h2>
-                {videos.map((v, i) => (
-                  <div key={v.key} className={i === current ? "playing" : ""}>
-                    <button
-                      aria-pressed={i === current}
-                      onClick={() => choose(i)}
-                    >
-                      {marks.includes(v.key) ? (
-                        <CheckCircle2 size={19} />
-                      ) : (
-                        <PlayCircle size={19} />
-                      )}
-                      <b>{v.title}</b>
-                    </button>
-                    <div>
-                      <span>{v.time}</span>
-                      {check(v.key)}
-                    </div>
-                  </div>
-                ))}
-              </section>
-            )}
-
             <LessonNotes userId={userId} lessonKey={content.key} />
             <section className="panel notes">
               <h2>Overview</h2>

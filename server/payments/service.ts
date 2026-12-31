@@ -59,6 +59,8 @@ export function billing(db: NodePgDatabase, g: Gateway) {
           and(
             eq(orders.provider, g.key),
             eq(orders.user_id, uid),
+            eq(orders.amount_minor, price.amount),
+            eq(orders.currency, price.currency),
             inArray(orders.status, ["pending", "authorized"]),
           ),
         )
@@ -73,6 +75,7 @@ export function billing(db: NodePgDatabase, g: Gateway) {
           amount_minor: price.amount,
           currency: price.currency,
           request_key: randomUUID(),
+          created_at: sql`clock_timestamp()`,
         })
         .returning();
       return { order, fresh: true };
@@ -132,7 +135,6 @@ export function billing(db: NodePgDatabase, g: Gateway) {
       p.order_id !== order.external_id ||
       p.amount !== order.amount_minor ||
       p.currency !== order.currency ||
-      p.amount !== price.amount ||
       p.currency !== price.currency ||
       p.amount_refunded > p.amount
     )
@@ -253,5 +255,23 @@ export function billing(db: NodePgDatabase, g: Gateway) {
     }
     return { paid: await hasPass(db, uid) };
   }
-  return { checkout, find, fetchPayment, settle, reconcile };
+  // Repeat a simulation without deleting financial history or changing account roles.
+  async function resetTestPass(uid: string) {
+    const ownOrders = db
+      .select({ id: orders.id })
+      .from(orders)
+      .where(and(eq(orders.user_id, uid), eq(orders.provider, g.key)));
+    await db
+      .update(entitlements)
+      .set({ revoked_at: new Date() })
+      .where(
+        and(
+          eq(entitlements.product, product),
+          isNull(entitlements.revoked_at),
+          inArray(entitlements.order_id, ownOrders),
+        ),
+      );
+    return { paid: await hasPass(db, uid) };
+  }
+  return { checkout, find, fetchPayment, settle, reconcile, resetTestPass };
 }

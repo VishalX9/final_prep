@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { z } from "zod";
 import { sessionUser } from "../auth.js";
+import { site } from "../config.js";
 import { billing, hasPass } from "./service.js";
 import { orderId, paymentId, type Gateway } from "./razorpay.js";
 
@@ -26,6 +27,7 @@ export function registerPayments(
   db: NodePgDatabase,
   g: Gateway,
 ) {
+  if (!site().local) throw Error("Test payments require development");
   const service = billing(db, g);
   app.register(
     async (r) => {
@@ -51,6 +53,16 @@ export function registerPayments(
           if (req.headers["x-prepp-user"] !== user.id)
             return res.code(403).send();
           account.set(req, user.id);
+        });
+        client.post("/test-pass/reset", async (req, res) => {
+          if (
+            !z
+              .object({ confirm: z.literal("reset-test-pass") })
+              .strict()
+              .safeParse(req.body).success
+          )
+            return res.code(400).send();
+          return service.resetTestPass(account.get(req)!);
         });
         client.post("/order", async (req, res) => {
           if (!z.object({}).strict().safeParse(req.body).success)

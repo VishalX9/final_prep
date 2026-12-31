@@ -1,80 +1,95 @@
 @import "tailwindcss";
 @theme {
-  --font-sans: "IBM Plex Sans", sans-serif;
+  --font-sans: "DM Sans", sans-serif;
   --font-serif: var(--font-sans);
   --font-mono: var(--font-sans);
 }
 @font-face {
-  font-family: "IBM Plex Sans";
-  font-weight: 400;
-  font-style: normal;
+  font-family: "DM Sans";
+  font-weight: 100 1000;
   font-display: swap;
-  src: url("@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2")
-    format("woff2");
-}
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-  src: url("@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2")
-    format("woff2");
-}
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-  src: url("@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2")
-    format("woff2");
+  src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2") format("woff2");
 }
 
 body {
-  --paper: #fff;
-  --canvas: #faf9f7;
-  --line: #e6e2dc;
-  --surface-muted: #f2efea;
-  --ink: #18181b;
-  --muted: #57534e;
-  --subtle: #78716c;
-  --accent: #e76f51;
-  --hover: #c85a3e;
-  --soft: #fdf1ed;
-  --link: #a33e28;
-  --done: #15803d;
-  --done-bg: #dcfce7;
-  --done-edge: #86efac;
-  --medium: #b45309;
-  --medium-bg: #fef3c7;
-  --bad: #b91c1c;
-  --rose: #fee2e2;
-  --edge: #fca5a5;
+  color-scheme: light;
+  /* Neutrals */
+  --paper: #ffffff;         /* elevated cards & panels */
+  --canvas: #f9f9f9;        /* page background */
+  --surface-muted: #f7f8f8; /* headers, icon tiles */
+  --soft: #f0f1f2;          /* hover & active surface */
+  --line: #d5d8da;          /* borders & dividers */
+  --ink: #282828;           /* primary text */
+  --muted: #4a4d50;         /* secondary text */
+  --subtle: #62666a;        /* meta & subtle text */
+
+  /* Teal accent */
+  --accent: #076678;
+  --hover: #054f5d;
+  --on-accent: #ffffff;
+  --link: #076678;
   --meter: var(--accent);
+
+  /* Semantic states (green, plum, red) */
+  --done: #356647;
+  --on-done: #ffffff;
+  --done-bg: #e3efe8;
+  --done-edge: #8db59d;
+  --medium: #6b4680;
+  --medium-bg: #eee6f3;
+  --bad: #9d0006;
+  --on-bad: #ffffff;
+  --rose: #f6dcdc;
+  --edge: #d48989;
   --banner: var(--paper);
+
   font: 400 16px/1.6 var(--font-sans);
   color: var(--ink);
   background: var(--canvas);
   font-variant-numeric: tabular-nums;
 }
+
+/* Box borders: replace these selectors with your own class names */
+.card,
+.panel,
+.tile {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+header {
+  border-bottom: 1px solid var(--line);
+}
 .night body {
   color-scheme: dark;
-  --canvas: #111214;
-  --paper: #181a1f;
-  --line: #2a2d35;
-  --surface-muted: #212329;
-  --ink: #f4f4f5;
-  --muted: #a1a1aa;
-  --subtle: #a1a1aa;
-  --link: #f89880;
-  --soft: #352421;
-  --done: #86efac;
-  --done-bg: #142f22;
-  --done-edge: #22543a;
-  --medium: #fcd38d;
-  --medium-bg: #382a16;
-  --bad: #fca5a5;
-  --rose: #3b1e21;
-  --edge: #7d3639;
+  /* Gruvbox Dark neutrals */
+  --canvas: #282828;        /* Dark Medium (page background) */
+  --paper: #32302f;         /* Dark Soft (elevated cards & panels) */
+  --surface-muted: #3c3836; /* Dark 1 (headers, icon tiles) */
+  --line: #504945;          /* Dark 2 (borders & dividers) */
+  --ink: #f7f6f4;           /* Light Medium (primary text) */
+  --muted: #f3f1ec;         /* Light 2 (secondary text) */
+  --subtle: #f2efe8;        /* Light 3 (meta & subtle text) */
+
+  /* Gruvbox Blue/Teal accent (calm & bright for dark UI) */
+  --accent: #83a598;
+  --hover: #9ab8ac;
+  --on-accent: #1d2021;     /* Dark Hard */
+  --soft: #2c3634;          /* Subtle teal-tinted Dark 1 */
+  --link: #83a598;
+  --meter: #83a598;
+
+  /* Semantic states (Bright Aqua, Yellow, Red) */
+  --done: #8ec07c;
+  --on-done: #1d2021;
+  --done-bg: #2b3629;
+  --done-edge: #53704b;
+  --medium: #fabd2f;
+  --medium-bg: #3d3221;
+  --bad: #fb4934;
+  --on-bad: #1d2021;
+  --rose: #3a2220;
+  --edge: #7d3b32;
 }
 
 header {
@@ -119,7 +134,7 @@ em {
   padding: 14px 21px;
   border-radius: 8px;
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   font-weight: 600;
 }
 .secondary {
@@ -280,7 +295,7 @@ aside [aria-pressed="true"],
   }
 }
 .signin {
-  color: white;
+  color: var(--on-accent);
   background: var(--accent);
   padding: 11px 16px;
   border-radius: 8px;
@@ -410,7 +425,7 @@ main .text-slate-600 {
 .primary,
 .signin {
   background: var(--accent);
-  color: #18181b;
+  color: var(--on-accent);
 }
 .primary,
 .secondary {
@@ -779,8 +794,8 @@ main [role="status"].panel {
   color: var(--link);
 }
 .answer:enabled:hover b {
-  background: var(--link);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .quiz .correct {
   background: var(--done-bg);
@@ -793,12 +808,12 @@ main [role="status"].panel {
   border-color: var(--edge);
 }
 .answer.incorrect b {
-  background: #b91c1c;
-  color: white;
+  background: var(--bad);
+  color: var(--on-bad);
 }
 .answer.correct b {
-  background: #15803d;
-  color: white;
+  background: var(--done);
+  color: var(--on-done);
 }
 .feedback {
   margin-top: 20px;
@@ -914,7 +929,7 @@ body .brand {
   letter-spacing: -0.035em;
 }
 .brand svg {
-  color: var(--accent);
+  color: var(--link);
 }
 header {
   background: var(--canvas);
@@ -935,7 +950,7 @@ a.signin {
   justify-content: center;
   gap: 4px;
   font:
-    500 13px/1.2 "IBM Plex Sans",
+    500 13px/1.2 "DM Sans",
     sans-serif;
   padding: 5px 10px;
   background: var(--paper);
@@ -974,7 +989,7 @@ body .primary,
 .ad button.ad-primary:disabled {
   font-weight: 600;
   background: var(--accent);
-  color: #18181b;
+  color: var(--on-accent);
   border: 1px solid transparent;
   border-radius: 6px;
 }
@@ -983,7 +998,7 @@ body button.primary:enabled:hover,
 .night button.primary:enabled:hover,
 .ad button.ad-primary:enabled:hover {
   background: var(--hover);
-  color: #fff;
+  color: var(--on-accent);
 }
 body .secondary {
   background: var(--paper);
@@ -1040,7 +1055,7 @@ body .secondary {
 .phase.current i {
   background: var(--accent);
   border-color: var(--accent);
-  color: #18181b;
+  color: var(--on-accent);
 }
 .phase.finished i {
   color: var(--done);
@@ -1150,4 +1165,9 @@ body .secondary {
 .quiz-top span,
 .notebook time {
   color: var(--subtle);
+}
+
+/* Text and icons inside solid actions inherit the same contrast in each theme. */
+:is(.primary, .ad-primary, .s-next > span) :is(span, svg) {
+  color: inherit;
 }
